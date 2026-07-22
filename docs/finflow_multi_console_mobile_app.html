@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinFlow - Multi-Console Dashboard</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        xbox: {
+                            green: '#107c41',
+                            darkGreen: '#0b532b',
+                            blade: '#1e293b',
+                            glow: '#00ff66'
+                        },
+                        wii: {
+                            blue: '#00a3e0',
+                            lightBlue: '#52d2ff',
+                            bg: '#eef2f5'
+                        },
+                        ps3: {
+                            wave: '#1e1b4b',
+                            glass: 'rgba(255, 255, 255, 0.08)'
+                        }
+                    },
+                    fontFamily: {
+                        console: ['"M PLUS Rounded 1c"', 'Nunito', 'Segoe UI', 'system-ui', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800;900&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- React & Babel CDNs -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <style>
+        body {
+            font-family: 'M PLUS Rounded 1c', sans-serif;
+            user-select: none;
+            overflow-x: hidden;
+            transition: background 0.4s ease, color 0.4s ease;
+        }
+
+        /* --- THEME 1: NINTENDO WII --- */
+        body.theme-wii {
+            background: radial-gradient(circle at center, #f8fafc 0%, #e2e8f0 100%);
+            color: #334155;
+        }
+        .theme-wii .wii-channel {
+            background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 60%, #e2e8f0 100%);
+            border: 3px solid #cbd5e1;
+            box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.9), 0 6px 12px rgba(0, 0, 0, 0.08);
+            border-radius: 1.5rem;
+        }
+        .theme-wii .wii-channel:hover {
+            transform: scale(1.04);
+            border-color: #00a3e0;
+            box-shadow: inset 0 2px 0 rgba(255, 255, 255, 1), 0 0 20px rgba(0, 163, 224, 0.45), 0 10px 20px rgba(0, 0, 0, 0.12);
+        }
+
+        /* --- THEME 2: XBOX 360 DASHBOARD --- */
+        body.theme-xbox360 {
+            background: radial-gradient(circle at top center, #111827 0%, #030712 100%);
+            color: #f8fafc;
+        }
+        .xbox-blade-tab {
+            clip-path: polygon(0 0, 92% 0, 100% 100%, 0 100%);
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .xbox-card-tile {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.9) 0%, rgba(15, 23, 42, 0.95) 100%);
+            border: 2px solid rgba(16, 124, 65, 0.4);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 10px 25px rgba(0, 0, 0, 0.5);
+        }
+        .xbox-card-tile:hover {
+            border-color: #107c41;
+            box-shadow: 0 0 25px rgba(16, 124, 65, 0.8), inset 0 0 12px rgba(16, 124, 65, 0.5);
+            transform: translateY(-3px) scale(1.02);
+        }
+
+        /* --- THEME 3: PLAYSTATION 3 XMB --- */
+        body.theme-ps3 {
+            background: linear-gradient(135deg, #090d16 0%, #111827 50%, #1e1b4b 100%);
+            color: #f8fafc;
+        }
+        .ps3-glass-card {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+        }
+        .ps3-glass-card:hover {
+            background: rgba(255, 255, 255, 0.14);
+            border-color: rgba(255, 255, 255, 0.5);
+            box-shadow: 0 0 25px rgba(255, 255, 255, 0.3);
+        }
+
+        /* --- THEME 4: GAMECUBE --- */
+        body.theme-gamecube {
+            background: radial-gradient(circle at center, #3b2d82 0%, #1b1242 100%);
+            color: #f1f5f9;
+        }
+
+        .wii-button {
+            background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+            border: 2px solid #94a3b8;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: all 0.15s ease;
+        }
+        .wii-button:hover {
+            background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+            color: white;
+            border-color: #0369a1;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.5);
+        }
+
+        .wii-scanlines {
+            background: linear-gradient(rgba(255, 255, 255, 0) 50%, rgba(0, 0, 0, 0.02) 50%);
+            background-size: 100% 4px;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(0, 0, 0, 0.1); }
+        ::-webkit-scrollbar-thumb { background: #107c41; border-radius: 999px; }
+    </style>
+</head>
+<body class="min-h-screen relative pb-24 text-slate-700 wii-scanlines">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        const CONSOLE_THEMES = [
+            { id: 'wii', name: 'Nintendo Wii', icon: 'fa-gamepad', accent: 'text-sky-400', bgBadge: 'bg-sky-500', desc: 'Classic 3x4 Channel Grid with glossy rounded tiles & pointer' },
+            { id: 'xbox360', name: 'Xbox 360', icon: 'fa-xbox', accent: 'text-emerald-400', bgBadge: 'bg-emerald-600', desc: 'NXE Blade Tabs, Xbox Guide HUD & Gamercard Score' },
+            { id: 'ps3', name: 'PlayStation 3', icon: 'fa-playstation', accent: 'text-blue-400', bgBadge: 'bg-indigo-600', desc: 'XMB CrossMediaBar layout with floating wave glass cards' },
+            { id: 'gamecube', name: 'GameCube', icon: 'fa-cube', accent: 'text-purple-400', bgBadge: 'bg-purple-600', desc: 'Indigo purple BIOS block navigation with yellow accents' },
+            { id: 'mobile', name: 'Mobile Banking App', icon: 'fa-mobile-screen-button', accent: 'text-violet-400', bgBadge: 'bg-violet-600', desc: 'Sleek iOS/Android fintech interface with quick actions & bottom tabs' }
+        ];
+
+        const INITIAL_ACCOUNTS = [
+            { id: 'acc-1', name: 'NuBank Main', balance: 3450.00, type: 'checking', color: 'from-purple-500 to-indigo-600', icon: 'fa-building-columns' },
+            { id: 'acc-2', name: 'Chase Checking', balance: 2180.50, type: 'checking', color: 'from-blue-500 to-cyan-600', icon: 'fa-wallet' },
+            { id: 'acc-3', name: 'High Yield Savings', balance: 8500.00, type: 'savings', color: 'from-emerald-500 to-teal-600', icon: 'fa-piggy-bank' }
+        ];
+
+        const INITIAL_BOXES = [
+            { id: 'box-1', name: 'Emergency Reserve', currentAmount: 5000.00, targetAmount: 10000.00, yieldRate: '100% CDI', category: 'Safety' },
+            { id: 'box-2', name: 'Vacation Fund', currentAmount: 2400.00, targetAmount: 4500.00, yieldRate: '100% CDI', category: 'Travel' },
+            { id: 'box-3', name: 'New Tech Fund', currentAmount: 1100.00, targetAmount: 1800.00, yieldRate: '100% CDI', category: 'Gadgets' }
+        ];
+
+        const INITIAL_CARDS = [
+            { id: 'card-1', name: 'NuBank UV Card', limit: 6000.00, closingDay: 5, dueDay: 12, color: 'from-purple-700 to-indigo-800' },
+            { id: 'card-2', name: 'Amex Gold', limit: 10000.00, closingDay: 20, dueDay: 28, color: 'from-amber-600 to-yellow-700' }
+        ];
+
+        const INITIAL_TRANSACTIONS = [
+            { id: 'tx-1', type: 'income', description: 'Monthly Salary', amount: 4200.00, date: '2026-07-01', category: 'Salary', accountId: 'acc-1' },
+            { id: 'tx-2', type: 'income', description: 'Freelance Work', amount: 650.00, date: '2026-07-05', category: 'Freelance', accountId: 'acc-2' },
+            { id: 'tx-3', type: 'expense', description: 'Supermarket Grocery', amount: 240.30, date: '2026-07-08', category: 'Food', accountId: 'acc-1' },
+            { id: 'tx-4', type: 'expense', description: 'Internet Bill', amount: 79.99, date: '2026-07-10', category: 'Utilities', accountId: 'acc-2' }
+        ];
+
+        const INITIAL_INSTALLMENTS = [
+            { id: 'inst-1', description: 'iPhone 15 Pro', cardId: 'card-1', totalAmount: 1200.00, totalInstallments: 10, remainingInstallments: 6, monthlyAmount: 120.00, category: 'Electronics' },
+            { id: 'inst-2', description: 'Living Room Sofa', cardId: 'card-1', totalAmount: 900.00, totalInstallments: 6, remainingInstallments: 4, monthlyAmount: 150.00, category: 'Home' },
+            { id: 'inst-3', description: 'Flight Tickets', cardId: 'card-2', totalAmount: 800.00, totalInstallments: 4, remainingInstallments: 2, monthlyAmount: 200.00, category: 'Travel' }
+        ];
+
+        function ConsoleScreenWrapper({ title, icon, onBack, theme, children }) {
+            return (
+                <div className={`rounded-3xl p-4 sm:p-6 shadow-2xl transition-all border-4 ${
+                    theme === 'xbox360' ? 'bg-slate-900/95 border-emerald-600/80 text-slate-100' :
+                    theme === 'ps3' ? 'bg-slate-950/90 backdrop-blur-md border-white/20 text-white' :
+                    theme === 'gamecube' ? 'bg-indigo-950/95 border-purple-500 text-white' :
+                    'bg-slate-50/95 border-slate-300 text-slate-800'
+                }`}>
+                    <div className="flex justify-between items-center pb-4 mb-6 border-b-2 border-slate-700/30">
+                        <div className="flex items-center gap-3">
+                            {icon && (
+                                <div className={`w-10 h-10 rounded-2xl flex items-center justify-center text-xl shadow-md ${
+                                    theme === 'xbox360' ? 'bg-emerald-600 text-white' :
+                                    theme === 'ps3' ? 'bg-indigo-600 text-white' :
+                                    theme === 'gamecube' ? 'bg-purple-600 text-yellow-300' :
+                                    'bg-sky-500/10 text-sky-500 border border-sky-400/30'
+                                }`}>
+                                    <i className={`fa-solid ${icon}`}></i>
+                                </div>
+                            )}
+                            <h2 className="text-xl sm:text-2xl font-black tracking-tight">{title}</h2>
+                        </div>
+                        <button 
+                            onClick={onBack}
+                            className={`px-4 py-2 rounded-2xl font-extrabold text-xs sm:text-sm flex items-center gap-2 hover:scale-105 transition shadow-md ${
+                                theme === 'xbox360' ? 'bg-emerald-600 text-white hover:bg-emerald-500' :
+                                theme === 'ps3' ? 'bg-indigo-600 text-white hover:bg-indigo-500' :
+                                theme === 'gamecube' ? 'bg-yellow-400 text-purple-950 hover:bg-yellow-300' :
+                                'wii-button text-slate-700'
+                            }`}
+                        >
+                            <i className="fa-solid fa-chevron-left"></i>
+                            <span>Back to Console Home</span>
+                        </button>
+                    </div>
+                    <div>
+                        {children}
+                    </div>
+                </div>
+            );
+        }
+
+        function App() {
+            const [activeTab, setActiveTab] = useState('menu'); 
+            const [theme, setTheme] = useState('mobile');
+            const [gamerTag, setGamerTag] = useState('MasterChief_Mii');
+            const [isXboxGuideOpen, setIsXboxGuideOpen] = useState(false);
+            const [isMobileDeviceFrame, setIsMobileDeviceFrame] = useState(false);
+            const [showValues, setShowValues] = useState(true);
+
+            const [accounts, setAccounts] = useState(INITIAL_ACCOUNTS);
+            const [boxes, setBoxes] = useState(INITIAL_BOXES);
+            const [cards, setCards] = useState(INITIAL_CARDS);
+            const [transactions, setTransactions] = useState(INITIAL_TRANSACTIONS);
+            const [installments, setInstallments] = useState(INITIAL_INSTALLMENTS);
+            
+            const [toast, setToast] = useState(null);
+            const [timeString, setTimeString] = useState('');
+            const [dateString, setDateString] = useState('');
+
+            useEffect(() => {
+                document.body.className = `min-h-screen relative pb-28 theme-${theme} wii-scanlines`;
+            }, [theme]);
+
+            useEffect(() => {
+                const updateClock = () => {
+                    const now = new Date();
+                    setTimeString(now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+                    setDateString(now.toLocaleDateString('en-US', { weekday: 'short', month: 'numeric', day: 'numeric' }));
+                };
+                updateClock();
+                const timer = setInterval(updateClock, 1000);
+                return () => clearInterval(timer);
+            }, []);
+
+            const showToast = (message, type = 'success') => {
+                setToast({ message, type });
+                setTimeout(() => setToast(null), 3500);
+            };
+
+            // Calculated Values
+            const totalBankBalance = accounts.reduce((acc, curr) => acc + curr.balance, 0);
+            const totalBoxesBalance = boxes.reduce((acc, curr) => acc + curr.currentAmount, 0);
+            const totalLiquidCash = totalBankBalance + totalBoxesBalance;
+            const totalCardLiabilities = installments.reduce((acc, curr) => acc + (curr.monthlyAmount * curr.remainingInstallments), 0);
+            const currentNetWorth = totalLiquidCash - totalCardLiabilities;
+
+            const currentMonthIncome = transactions
+                .filter(t => t.type === 'income')
+                .reduce((acc, curr) => acc + curr.amount, 0);
+
+            const currentDirectExpenses = transactions
+                .filter(t => t.type === 'expense')
+                .reduce((acc, curr) => acc + curr.amount, 0);
+
+            const currentMonthlyCardCommitments = installments.reduce((acc, curr) => acc + curr.monthlyAmount, 0);
+            const totalMonthlyOutflow = currentDirectExpenses + currentMonthlyCardCommitments;
+
+            const getNextCardDue = () => {
+                if (cards.length === 0) return null;
+                const today = new Date();
+                const currentDay = today.getDate();
+
+                const sorted = [...cards].map(c => {
+                    const cardInsts = installments.filter(i => i.cardId === c.id);
+                    const billAmount = cardInsts.reduce((sum, i) => sum + i.monthlyAmount, 0);
+                    let daysUntil = c.dueDay - currentDay;
+                    if (daysUntil <= 0) daysUntil += 30;
+                    return { ...c, billAmount, daysUntil };
+                }).sort((a, b) => a.daysUntil - b.daysUntil);
+
+                return sorted[0];
+            };
+
+            const nextCardDue = getNextCardDue();
+
+            return (
+                <div className="min-h-screen flex flex-col justify-between p-3 sm:p-6 max-w-7xl mx-auto">
+                    {/* Toast Notification */}
+                    {toast && (
+                        <div className="fixed top-6 left-1/2 -translate-x-1/2 z-50 px-6 py-3 rounded-full bg-white border-2 border-emerald-500 shadow-2xl text-slate-800 font-bold flex items-center gap-3 animate-bounce">
+                            <i className="fa-solid fa-gamepad text-emerald-600 text-lg"></i>
+                            <span>{toast.message}</span>
+                        </div>
+                    )}
+
+                    {/* Xbox Guide HUD Overlay Popup */}
+                    {isXboxGuideOpen && (
+                        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+                            <div className="bg-slate-900 border-4 border-emerald-500 rounded-3xl w-full max-w-md p-6 shadow-2xl space-y-5 text-white">
+                                <div className="flex justify-between items-center border-b border-emerald-500/40 pb-3">
+                                    <div className="flex items-center gap-3">
+                                        <div className="w-9 h-9 rounded-full bg-emerald-500 flex items-center justify-center text-slate-950 font-black text-xl shadow-lg">
+                                            <i className="fa-brands fa-xbox"></i>
+                                        </div>
+                                        <h3 className="font-extrabold text-lg text-emerald-400">Xbox Guide HUD</h3>
+                                    </div>
+                                    <button onClick={() => setIsXboxGuideOpen(false)} className="text-slate-400 hover:text-white">
+                                        <i className="fa-solid fa-xmark text-xl"></i>
+                                    </button>
+                                </div>
+
+                                <div className="space-y-3">
+                                    <p className="text-xs font-bold text-slate-400 uppercase tracking-widest">Switch Active Console UI System</p>
+                                    {CONSOLE_THEMES.map(t => (
+                                        <button 
+                                            key={t.id}
+                                            onClick={() => {
+                                                setTheme(t.id);
+                                                setIsXboxGuideOpen(false);
+                                                showToast(`Console UI switched to ${t.name}!`);
+                                            }}
+                                            className={`w-full p-3.5 rounded-2xl border-2 flex items-center justify-between transition ${
+                                                theme === t.id ? 'bg-emerald-600/30 border-emerald-400 text-white font-extrabold' : 'bg-slate-800/80 border-slate-700 text-slate-300 hover:border-slate-500'
+                                            }`}
+                                        >
+                                            <div className="flex items-center gap-3">
+                                                <i className={`fa-brands ${t.icon} text-lg ${t.accent}`}></i>
+                                                <span className="text-sm font-bold">{t.name}</span>
+                                            </div>
+                                            {theme === t.id && <i className="fa-solid fa-check text-emerald-400"></i>}
+                                        </button>
+                                    ))}
+                                </div>
+
+                                <div className="pt-2 border-t border-slate-800 flex justify-between items-center text-xs text-slate-400 font-bold">
+                                    <span>Gamertag: <strong className="text-emerald-400">{gamerTag}</strong></span>
+                                    <span>Net Worth: <strong className="text-white">${currentNetWorth.toLocaleString()}</strong></span>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Console Header Bar */}
+                    <header className={`flex justify-between items-center rounded-2xl px-5 py-3 shadow-lg mb-6 transition-all ${
+                        theme === 'xbox360' ? 'bg-slate-900/90 border-2 border-emerald-600/80 text-slate-100' :
+                        theme === 'ps3' ? 'bg-slate-950/80 backdrop-blur border border-white/20 text-white' :
+                        theme === 'gamecube' ? 'bg-indigo-950/90 border-2 border-purple-500 text-white' :
+                        'bg-white/90 backdrop-blur border-2 border-slate-300 text-slate-800'
+                    }`}>
+                        <div className="flex items-center gap-3">
+                            {/* Console Switcher Badge */}
+                            <button 
+                                onClick={() => setIsXboxGuideOpen(true)}
+                                className={`w-10 h-10 rounded-2xl flex items-center justify-center font-black text-xl shadow-md transition hover:scale-105 ${
+                                    theme === 'xbox360' ? 'bg-emerald-600 text-white' :
+                                    theme === 'ps3' ? 'bg-indigo-600 text-white' :
+                                    theme === 'gamecube' ? 'bg-purple-600 text-yellow-300 border-2 border-yellow-400' :
+                                    'bg-sky-500 text-white'
+                                }`}
+                                title="Click to open Console System Switcher HUD"
+                            >
+                                <i className={`fa-brands ${
+                                    theme === 'xbox360' ? 'fa-xbox' :
+                                    theme === 'ps3' ? 'fa-playstation' :
+                                    theme === 'gamecube' ? 'fa-cube' :
+                                    'fa-gamepad'
+                                }`}></i>
+                            </button>
+
+                            <div>
+                                <h1 className="font-extrabold text-base sm:text-lg tracking-tight leading-none">
+                                    {theme === 'xbox360' ? 'FinFlow 360' :
+                                     theme === 'ps3' ? 'FinFlow XMB' :
+                                     theme === 'gamecube' ? 'FinFlow GameCube' :
+                                     'FinFlow Wii'}
+                                </h1>
+                                <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider opacity-70">
+                                    {theme.toUpperCase()} CONSOLE INTERFACE
+                                </span>
+                            </div>
+                        </div>
+
+                        {/* Top Stats & Quick Console Guide Button */}
+                        <div className="flex items-center gap-2 sm:gap-3">
+                            <button 
+                                onClick={() => setIsMobileDeviceFrame(!isMobileDeviceFrame)}
+                                className={`px-3 py-1.5 rounded-xl font-extrabold text-xs flex items-center gap-2 transition shadow-md ${
+                                    isMobileDeviceFrame ? 'bg-violet-600 text-white ring-2 ring-violet-300' : 'bg-black/30 text-slate-200 hover:bg-black/50'
+                                }`}
+                                title="Toggle Phone Frame Simulator"
+                            >
+                                <i className="fa-solid fa-mobile-screen"></i>
+                                <span className="hidden sm:inline">{isMobileDeviceFrame ? 'Exit Frame' : 'Phone Frame'}</span>
+                            </button>
+
+                            <div className="hidden md:flex items-center gap-4 text-xs font-extrabold px-4 py-1.5 rounded-full bg-black/20 border border-white/10">
+                                <span>NET WORTH: <strong className="text-emerald-400">${showValues ? currentNetWorth.toLocaleString() : '•••••'}</strong></span>
+                                <span className="opacity-40">|</span>
+                                <span>LIQUID CASH: <strong className="text-sky-400">${showValues ? totalLiquidCash.toLocaleString() : '•••••'}</strong></span>
+                            </div>
+
+                            <button 
+                                onClick={() => setIsXboxGuideOpen(true)}
+                                className="px-3.5 py-1.5 rounded-xl font-bold text-xs bg-emerald-600 text-white flex items-center gap-2 hover:bg-emerald-500 transition shadow-md"
+                            >
+                                <i className="fa-solid fa-gamepad"></i>
+                                <span>Console Guide</span>
+                            </button>
+                        </div>
+                    </header>
+
+                    {/* Main Content Area (With optional Phone Shell Container) */}
+                    <main className={`flex-1 mb-8 transition-all duration-300 ${isMobileDeviceFrame ? 'max-w-sm mx-auto border-[10px] border-slate-800 rounded-[2.5rem] bg-slate-950 p-4 shadow-2xl relative ring-4 ring-slate-700/50' : ''}`}>
+                        {isMobileDeviceFrame && (
+                            <div className="w-28 h-4 bg-slate-800 rounded-full mx-auto mb-4 flex items-center justify-center">
+                                <div className="w-3 h-3 bg-slate-950 rounded-full"></div>
+                            </div>
+                        )}
+
+                        {activeTab === 'menu' && (
+                            theme === 'mobile' ? (
+                                <MobileAppDashboard 
+                                    currentNetWorth={currentNetWorth}
+                                    totalLiquidCash={totalLiquidCash}
+                                    nextCardDue={nextCardDue}
+                                    currentMonthIncome={currentMonthIncome}
+                                    totalMonthlyOutflow={totalMonthlyOutflow}
+                                    boxes={boxes}
+                                    cards={cards}
+                                    transactions={transactions}
+                                    installments={installments}
+                                    gamerTag={gamerTag}
+                                    showValues={showValues}
+                                    setShowValues={setShowValues}
+                                    onSelectTab={(tab) => setActiveTab(tab)}
+                                />
+                            ) : theme === 'xbox360' ? (
+                                <Xbox360Dashboard 
+                                    currentNetWorth={currentNetWorth}
+                                    totalLiquidCash={totalLiquidCash}
+                                    nextCardDue={nextCardDue}
+                                    currentMonthIncome={currentMonthIncome}
+                                    totalMonthlyOutflow={totalMonthlyOutflow}
+                                    boxesCount={boxes.length}
+                                    installmentsCount={installments.length}
+                                    gamerTag={gamerTag}
+                                    onSelectTab={(tab) => setActiveTab(tab)}
+                                    openGuide={() => setIsXboxGuideOpen(true)}
+                                />
+                            ) : theme === 'ps3' ? (
+                                <PS3XMBMenu 
+                                    currentNetWorth={currentNetWorth}
+                                    totalLiquidCash={totalLiquidCash}
+                                    nextCardDue={nextCardDue}
+                                    currentMonthIncome={currentMonthIncome}
+                                    totalMonthlyOutflow={totalMonthlyOutflow}
+                                    gamerTag={gamerTag}
+                                    onSelectTab={(tab) => setActiveTab(tab)}
+                                />
+                            ) : (
+                                <WiiMenuGrid 
+                                    currentNetWorth={currentNetWorth}
+                                    totalLiquidCash={totalLiquidCash}
+                                    nextCardDue={nextCardDue}
+                                    currentMonthIncome={currentMonthIncome}
+                                    totalMonthlyOutflow={totalMonthlyOutflow}
+                                    boxesCount={boxes.length}
+                                    installmentsCount={installments.length}
+                                    gamerTag={gamerTag}
+                                    theme={theme}
+                                    onSelectChannel={(tab) => setActiveTab(tab)}
+                                />
+                            )
+                        )}
+
+                        {/* Channel / Dashboard Screens */}
+                        {activeTab === 'overview' && (
+                            <ConsoleScreenWrapper title="Financial Overview" icon="fa-chart-pie" theme={theme} onBack={() => setActiveTab('menu')}>
+                                <OverviewTab 
+                                    currentNetWorth={currentNetWorth}
+                                    totalBankBalance={totalBankBalance}
+                                    totalBoxesBalance={totalBoxesBalance}
+                                    totalLiquidCash={totalLiquidCash}
+                                    totalCardLiabilities={totalCardLiabilities}
+                                    currentMonthIncome={currentMonthIncome}
+                                    currentDirectExpenses={currentDirectExpenses}
+                                    currentMonthlyCardCommitments={currentMonthlyCardCommitments}
+                                    nextCardDue={nextCardDue}
+                                    accounts={accounts}
+                                    boxes={boxes}
+                                    cards={cards}
+                                    installments={installments}
+                                    setActiveTab={setActiveTab}
+                                />
+                            </ConsoleScreenWrapper>
+                        )}
+
+                        {activeTab === 'health' && (
+                            <ConsoleScreenWrapper title="Console Health Gauge" icon="fa-heart-pulse" theme={theme} onBack={() => setActiveTab('menu')}>
+                                <HealthMeterTab 
+                                    currentMonthIncome={currentMonthIncome}
+                                    currentDirectExpenses={currentDirectExpenses}
+                                    currentMonthlyCardCommitments={currentMonthlyCardCommitments}
+                                    totalMonthlyOutflow={totalMonthlyOutflow}
+                                />
+                            </ConsoleScreenWrapper>
+                        )}
+
+                        {activeTab === 'accounts' && (
+                            <ConsoleScreenWrapper title="Bank Accounts & Nu-Boxes" icon="fa-vault" theme={theme} onBack={() => setActiveTab('menu')}>
+                                <AccountsTab 
+                                    accounts={accounts} 
+                                    setAccounts={setAccounts}
+                                    boxes={boxes} 
+                                    setBoxes={setBoxes}
+                                    showToast={showToast}
+                                />
+                            </ConsoleScreenWrapper>
+                        )}
+
+                        {activeTab === 'ledger' && (
+                            <ConsoleScreenWrapper title="Income & Expense Ledger" icon="fa-arrow-right-arrow-left" theme={theme} onBack={() => setActiveTab('menu')}>
+                                <LedgerTab 
+                                    transactions={transactions} 
+                                    setTransactions={setTransactions}
+                                    accounts={accounts}
+                                    setAccounts={setAccounts}
+                                    showToast={showToast}
+                                />
+                            </ConsoleScreenWrapper>
+                        )}
+
+                        {activeTab === 'cards' && (
+                            <ConsoleScreenWrapper title="Credit Cards & Purchase Simulator" icon="fa-calculator" theme={theme} onBack={() => setActiveTab('menu')}>
+                                <CardsAndSimulatorTab 
+                                    cards={cards} 
+                                    setCards={setCards}
+                                    installments={installments} 
+                                    setInstallments={setInstallments}
+                                    currentMonthIncome={currentMonthIncome}
+                                    showToast={showToast}
+                                />
+                            </ConsoleScreenWrapper>
+                        )}
+
+                        {activeTab === 'settings' && (
+                            <ConsoleScreenWrapper title="Console System Settings" icon="fa-sliders" theme={theme} onBack={() => setActiveTab('menu')}>
+                                <SettingsTab 
+                                    theme={theme}
+                                    setTheme={setTheme}
+                                    gamerTag={gamerTag}
+                                    setGamerTag={setGamerTag}
+                                    setAccounts={setAccounts}
+                                    setBoxes={setBoxes}
+                                    setInstallments={setInstallments}
+                                    setTransactions={setTransactions}
+                                    showToast={showToast}
+                                />
+                            </ConsoleScreenWrapper>
+                        )}
+                    </main>
+
+                    {/* Bottom Console Navigation Bar */}
+                    <footer className={`fixed bottom-3 left-1/2 -translate-x-1/2 w-[95%] max-w-5xl rounded-full px-4 sm:px-6 py-2.5 shadow-2xl flex items-center justify-between z-40 backdrop-blur transition-all ${
+                        theme === 'mobile' ? 'bg-slate-900/95 border-2 border-violet-500/80 text-white' :
+                        theme === 'xbox360' ? 'bg-slate-900/95 border-2 border-emerald-600/80 text-slate-100' :
+                        theme === 'ps3' ? 'bg-slate-950/90 border border-white/20 text-white' :
+                        theme === 'gamecube' ? 'bg-indigo-950/95 border-2 border-purple-500 text-white' :
+                        'bg-white/95 border-4 border-slate-300 text-slate-700'
+                    }`}>
+                        <button 
+                            onClick={() => setActiveTab('menu')}
+                            className={`px-4 sm:px-5 py-2 rounded-full font-black text-xs sm:text-sm flex items-center gap-2 shadow-sm ${
+                                activeTab === 'menu' ? 'bg-violet-500 text-white' : 'bg-black/20 text-slate-200'
+                            }`}
+                        >
+                            <i className={`fa-solid ${
+                                theme === 'mobile' ? 'fa-mobile-screen' :
+                                theme === 'xbox360' ? 'fa-xbox text-emerald-400' :
+                                theme === 'ps3' ? 'fa-playstation text-blue-400' :
+                                theme === 'gamecube' ? 'fa-cube text-yellow-400' :
+                                'fa-gamepad text-sky-500'
+                            }`}></i>
+                            <span className="hidden sm:inline">Main Menu</span>
+                        </button>
+
+                        <div className="flex flex-col items-center">
+                            <span className="text-lg sm:text-2xl font-black tracking-tight leading-none">{timeString}</span>
+                            <span className="text-[9px] sm:text-xs font-extrabold uppercase tracking-widest opacity-70">{dateString}</span>
+                        </div>
+
+                        <button 
+                            onClick={() => setActiveTab('settings')}
+                            className="px-3.5 sm:px-4 py-2 rounded-full font-bold text-xs sm:text-sm bg-black/20 text-slate-200 hover:bg-black/40 flex items-center gap-2"
+                        >
+                            <i className="fa-solid fa-gear text-violet-400"></i>
+                            <span className="hidden sm:inline">Settings</span>
+                        </button>
+                    </footer>
+                </div>
+            );
+        }
+
+        function MobileAppDashboard({ currentNetWorth, totalLiquidCash, nextCardDue, currentMonthIncome, totalMonthlyOutflow, boxes, cards, transactions, installments, gamerTag, showValues, setShowValues, onSelectTab }) {
+            const spendingRatio = currentMonthIncome > 0 ? (totalMonthlyOutflow / currentMonthIncome) * 100 : 0;
+
+            return (
+                <div className="space-y-6 pb-6 animate-fade-in text-white">
+                    {/* Header Greeting & Balance Visibility */}
+                    <div className="flex justify-between items-center bg-slate-900/90 border border-slate-800 rounded-3xl p-4 shadow-xl">
+                        <div className="flex items-center gap-3">
+                            <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-violet-600 to-indigo-500 flex items-center justify-center font-black text-white text-lg shadow-md">
+                                {gamerTag.slice(0, 2).toUpperCase()}
+                            </div>
+                            <div>
+                                <span className="text-[10px] font-black uppercase text-violet-400 tracking-wider">Mobile Banking</span>
+                                <h3 className="font-black text-base text-white leading-tight">Hello, {gamerTag}!</h3>
+                            </div>
+                        </div>
+
+                        <button 
+                            onClick={() => setShowValues(!showValues)}
+                            className="w-10 h-10 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-300 hover:text-white transition"
+                            title={showValues ? "Hide Balances" : "Show Balances"}
+                        >
+                            <i className={`fa-solid ${showValues ? 'fa-eye-slash' : 'fa-eye'}`}></i>
+                        </button>
+                    </div>
+
+                    {/* Net Worth Main Card */}
+                    <div className="bg-gradient-to-br from-violet-900 via-indigo-900 to-slate-900 border-2 border-violet-500/50 rounded-3xl p-5 shadow-2xl relative overflow-hidden">
+                        <div className="flex justify-between items-start mb-3">
+                            <span className="text-xs font-bold text-violet-300 uppercase tracking-widest">Total Net Worth</span>
+                            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
+                                Active Account
+                            </span>
+                        </div>
+
+                        <div className="mb-4">
+                            <h2 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
+                                {showValues ? `$${currentNetWorth.toLocaleString()}` : '••••••••'}
+                            </h2>
+                            <p className="text-xs font-bold text-slate-300 mt-1">
+                                Liquid Cash: <strong className="text-emerald-400">{showValues ? `$${totalLiquidCash.toLocaleString()}` : '•••••'}</strong>
+                            </p>
+                        </div>
+
+                        <div className="pt-3 border-t border-violet-700/50 flex justify-between items-center text-xs font-bold text-violet-200">
+                            <span>Monthly Spend Load:</span>
+                            <span className={spendingRatio > 100 ? 'text-rose-400 font-extrabold' : 'text-emerald-400 font-extrabold'}>
+                                {Math.round(spendingRatio)}% of Income
+                            </span>
+                        </div>
+                    </div>
+
+                    {/* Nu-style Quick Action Buttons Bar */}
+                    <div className="grid grid-cols-4 gap-2 text-center">
+                        <button 
+                            onClick={() => onSelectTab('cards')}
+                            className="flex flex-col items-center gap-1.5 p-3 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-violet-500 transition group"
+                        >
+                            <div className="w-11 h-11 rounded-2xl bg-violet-600/20 border border-violet-500/40 text-violet-400 flex items-center justify-center text-lg group-hover:bg-violet-600 group-hover:text-white transition">
+                                <i className="fa-solid fa-calculator"></i>
+                            </div>
+                            <span className="text-[10px] font-extrabold text-slate-300">Simulate</span>
+                        </button>
+
+                        <button 
+                            onClick={() => onSelectTab('accounts')}
+                            className="flex flex-col items-center gap-1.5 p-3 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-purple-500 transition group"
+                        >
+                            <div className="w-11 h-11 rounded-2xl bg-purple-600/20 border border-purple-500/40 text-purple-400 flex items-center justify-center text-lg group-hover:bg-purple-600 group-hover:text-white transition">
+                                <i className="fa-solid fa-box-archive"></i>
+                            </div>
+                            <span className="text-[10px] font-extrabold text-slate-300">Caixinhas</span>
+                        </button>
+
+                        <button 
+                            onClick={() => onSelectTab('ledger')}
+                            className="flex flex-col items-center gap-1.5 p-3 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-teal-500 transition group"
+                        >
+                            <div className="w-11 h-11 rounded-2xl bg-teal-600/20 border border-teal-500/40 text-teal-400 flex items-center justify-center text-lg group-hover:bg-teal-600 group-hover:text-white transition">
+                                <i className="fa-solid fa-arrow-right-arrow-left"></i>
+                            </div>
+                            <span className="text-[10px] font-extrabold text-slate-300">Ledger</span>
+                        </button>
+
+                        <button 
+                            onClick={() => onSelectTab('health')}
+                            className="flex flex-col items-center gap-1.5 p-3 rounded-2xl bg-slate-900/90 border border-slate-800 hover:border-emerald-500 transition group"
+                        >
+                            <div className="w-11 h-11 rounded-2xl bg-emerald-600/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center text-lg group-hover:bg-emerald-600 group-hover:text-white transition">
+                                <i className="fa-solid fa-heart-pulse"></i>
+                            </div>
+                            <span className="text-[10px] font-extrabold text-slate-300">Health</span>
+                        </button>
+                    </div>
+
+                    {/* Next Credit Card Deadline Alert */}
+                    <div className="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 flex items-center justify-between shadow-md">
+                        <div className="flex items-center gap-3">
+                            <div className="w-10 h-10 rounded-2xl bg-rose-500/20 border border-rose-500/40 text-rose-400 flex items-center justify-center text-base">
+                                <i className="fa-solid fa-credit-card"></i>
+                            </div>
+                            <div>
+                                <span className="text-[10px] font-black text-rose-400 uppercase tracking-wider">Next Due Card</span>
+                                <h4 className="font-extrabold text-sm text-white">
+                                    {nextCardDue ? `${nextCardDue.name}` : 'All Clear'}
+                                </h4>
+                            </div>
+                        </div>
+
+                        <div className="text-right">
+                            <span className="text-base font-black text-white block">
+                                {nextCardDue && showValues ? `$${nextCardDue.billAmount.toFixed(2)}` : '••••'}
+                            </span>
+                            {nextCardDue && (
+                                <span className="text-[10px] font-bold text-rose-400">Due in {nextCardDue.daysUntil} days</span>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* Nu-Boxes Horizontal Carousel */}
+                    <div className="space-y-2">
+                        <div className="flex justify-between items-center px-1">
+                            <h4 className="text-xs font-black uppercase text-slate-400 tracking-wider">Nu-Boxes Savings</h4>
+                            <button onClick={() => onSelectTab('accounts')} className="text-xs font-extrabold text-violet-400 hover:underline">View All</button>
+                        </div>
+
+                        <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-none">
+                            {boxes.map(box => {
+                                const percent = Math.min(100, Math.round((box.currentAmount / box.targetAmount) * 100));
+                                return (
+                                    <div key={box.id} className="min-w-[200px] bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-2 flex-shrink-0">
+                                        <div className="flex justify-between items-center">
+                                            <span className="font-extrabold text-xs text-white">{box.name}</span>
+                                            <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-purple-950 text-purple-300 border border-purple-500/30">
+                                                {box.yieldRate}
+                                            </span>
+                                        </div>
+                                        <div className="text-sm font-black text-violet-300">
+                                            {showValues ? `$${box.currentAmount.toLocaleString()}` : '•••••'}
+                                        </div>
+                                        <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                                            <div className="h-full bg-gradient-to-r from-purple-500 to-pink-500" style={{ width: `${percent}%` }}></div>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+
+                    {/* Recent Ledger Feed */}
+                    <div className="bg-slate-900/90 border border-slate-800 rounded-3xl p-4 space-y-3">
+                        <div className="flex justify-between items-center border-b border-slate-800 pb-2">
+                            <h4 className="text-xs font-black uppercase text-slate-400 tracking-wider">Recent Activity</h4>
+                            <button onClick={() => onSelectTab('ledger')} className="text-xs font-extrabold text-violet-400 hover:underline">Full Log</button>
+                        </div>
+
+                        <div className="space-y-2.5">
+                            {transactions.slice(0, 3).map(tx => (
+                                <div key={tx.id} className="flex justify-between items-center text-xs font-bold py-1">
+                                    <div className="flex items-center gap-2.5">
+                                        <div className={`w-8 h-8 rounded-xl flex items-center justify-center text-xs ${
+                                            tx.type === 'income' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
+                                        }`}>
+                                            <i className={`fa-solid ${tx.type === 'income' ? 'fa-arrow-down-left' : 'fa-arrow-up-right'}`}></i>
+                                        </div>
+                                        <div>
+                                            <p className="text-white font-extrabold">{tx.description}</p>
+                                            <span className="text-[10px] text-slate-400">{tx.date}</span>
+                                        </div>
+                                    </div>
+                                    <span className={`font-black ${tx.type === 'income' ? 'text-emerald-400' : 'text-rose-400'}`}>
+                                        {tx.type === 'income' ? '+' : '-'}{showValues ? `$${tx.amount.toFixed(2)}` : '••••'}
+                                    </span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function Xbox360Dashboard({ currentNetWorth, totalLiquidCash, nextCardDue, currentMonthIncome, totalMonthlyOutflow, boxesCount, installmentsCount, gamerTag, onSelectTab, openGuide }) {
+            const [activeBlade, setActiveBlade] = useState('overview');
+
+            return (
+                <div className="space-y-6 animate-fade-in">
+                    {/* Xbox 360 Header Gamercard */}
+                    <div className="bg-slate-900 border-2 border-emerald-600/70 rounded-2xl p-4 flex flex-col sm:flex-row justify-between items-center gap-4 shadow-xl">
+                        <div className="flex items-center gap-4">
+                            <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-emerald-600 to-green-400 border-2 border-white flex items-center justify-center text-white text-2xl shadow-lg">
+                                <i className="fa-solid fa-user-astronaut"></i>
+                            </div>
+                            <div>
+                                <div className="flex items-center gap-2">
+                                    <h2 className="font-black text-xl text-white tracking-tight">{gamerTag}</h2>
+                                    <span className="bg-emerald-500 text-slate-950 font-black text-[10px] px-2 py-0.5 rounded-full uppercase">GOLD</span>
+                                </div>
+                                <div className="flex items-center gap-3 text-xs font-extrabold text-slate-300 mt-1">
+                                    <span className="text-emerald-400 flex items-center gap-1">
+                                        <i className="fa-solid fa-circle-nodes"></i>
+                                        Gamerscore: ${currentNetWorth.toLocaleString()} G
+                                    </span>
+                                    <span className="opacity-40">•</span>
+                                    <span className="text-yellow-400">5 Stars ★★★★★</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button 
+                            onClick={openGuide}
+                            className="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-green-600 text-white text-xs font-extrabold flex items-center gap-2 shadow-lg border border-emerald-400 hover:scale-105 transition"
+                        >
+                            <i className="fa-brands fa-xbox text-base"></i>
+                            <span>(Y) Open Xbox Guide HUD</span>
+                        </button>
+                    </div>
+
+                    {/* Horizontal Slanted Blade Navigation Tabs */}
+                    <div className="flex overflow-x-auto gap-2 pb-2 scrollbar-none">
+                        {[
+                            { id: 'overview', name: 'my xbox', icon: 'fa-chart-pie' },
+                            { id: 'accounts', name: 'bank accounts & boxes', icon: 'fa-vault' },
+                            { id: 'cards', name: 'card simulator', icon: 'fa-calculator' },
+                            { id: 'ledger', name: 'cash ledger', icon: 'fa-arrow-right-arrow-left' },
+                            { id: 'health', name: 'health meter', icon: 'fa-heart-pulse' },
+                            { id: 'settings', name: 'system settings', icon: 'fa-sliders' }
+                        ].map(blade => (
+                            <button 
+                                key={blade.id}
+                                onClick={() => setActiveBlade(blade.id)}
+                                className={`xbox-blade-tab px-6 py-3 font-black text-xs uppercase tracking-wider whitespace-nowrap flex items-center gap-2 border-t-2 border-l-2 ${
+                                    activeBlade === blade.id 
+                                        ? 'bg-emerald-600 border-emerald-300 text-white shadow-lg' 
+                                        : 'bg-slate-800/90 border-slate-700 text-slate-400 hover:text-white'
+                                }`}
+                            >
+                                <i className={`fa-solid ${blade.icon}`}></i>
+                                <span>{blade.name}</span>
+                            </button>
+                        ))}
+                    </div>
+
+                    {/* Xbox 360 Dashboard Blade Content Tiles */}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        {/* Main Featured Tile */}
+                        <div 
+                            onClick={() => onSelectTab(activeBlade)} 
+                            className="md:col-span-2 xbox-card-tile rounded-3xl p-6 min-h-[220px] flex flex-col justify-between cursor-pointer group"
+                        >
+                            <div className="flex justify-between items-start">
+                                <span className="text-xs font-black text-emerald-400 uppercase tracking-widest bg-emerald-950/80 px-3 py-1 rounded-full border border-emerald-500/30">
+                                    Active Blade • {activeBlade.toUpperCase()}
+                                </span>
+                                <i className="fa-solid fa-circle-play text-emerald-400 text-3xl group-hover:scale-125 transition"></i>
+                            </div>
+
+                            <div className="my-4">
+                                <h3 className="text-2xl font-black text-white capitalize tracking-tight">Launch {activeBlade} Channel</h3>
+                                <p className="text-xs font-bold text-slate-300 mt-1">
+                                    {activeBlade === 'overview' && `Current Net Worth is $${currentNetWorth.toLocaleString()} with $${totalLiquidCash.toLocaleString()} liquid cash.`}
+                                    {activeBlade === 'accounts' && `Manage bank accounts & ${boxesCount} Nu-style Caixinhas savings goals.`}
+                                    {activeBlade === 'cards' && `Simulate credit card purchases in up to 24x monthly installments.`}
+                                    {activeBlade === 'ledger' && `View income & expense log records.`}
+                                    {activeBlade === 'health' && `Check monthly cash burn rate vs registered income.`}
+                                    {activeBlade === 'settings' && `Configure Gamertag and switch console themes.`}
+                                </p>
+                            </div>
+
+                            <div className="flex items-center gap-2 text-xs font-extrabold text-emerald-400">
+                                <span className="w-5 h-5 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center font-black">A</span>
+                                <span>Press (A) to Select</span>
+                            </div>
+                        </div>
+
+                        {/* Quick Side Blade Widget */}
+                        <div className="xbox-card-tile rounded-3xl p-6 flex flex-col justify-between">
+                            <div>
+                                <span className="text-[10px] font-black text-amber-400 uppercase tracking-widest block mb-2">Next Billing Deadline</span>
+                                <h4 className="text-xl font-black text-white">
+                                    {nextCardDue ? `$${nextCardDue.billAmount.toFixed(2)}` : 'No Card Due'}
+                                </h4>
+                                <p className="text-xs font-bold text-slate-400 mt-1">
+                                    {nextCardDue ? `${nextCardDue.name} in ${nextCardDue.daysUntil} days` : 'Cards in good standing'}
+                                </p>
+                            </div>
+
+                            <div className="pt-4 border-t border-slate-700/50 flex justify-between items-center text-xs font-bold text-slate-300">
+                                <span>Installments: <strong className="text-emerald-400">{installmentsCount} Active</strong></span>
+                                <button onClick={() => onSelectTab('cards')} className="text-emerald-400 hover:underline">View Cards</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function PS3XMBMenu({ currentNetWorth, totalLiquidCash, nextCardDue, currentMonthIncome, totalMonthlyOutflow, gamerTag, onSelectTab }) {
+            return (
+                <div className="space-y-8 py-6">
+                    <div className="text-center">
+                        <span className="text-xs font-black text-indigo-300 uppercase tracking-widest bg-indigo-950/80 px-4 py-1.5 rounded-full border border-indigo-500/30">
+                            PlayStation 3 XMB Interface
+                        </span>
+                    </div>
+
+                    {/* Horizontal Category Icons Line */}
+                    <div className="flex justify-center items-center gap-8 md:gap-12 overflow-x-auto py-4">
+                        {[
+                            { id: 'overview', title: 'Overview', icon: 'fa-chart-pie' },
+                            { id: 'accounts', title: 'Accounts & Boxes', icon: 'fa-vault' },
+                            { id: 'cards', title: 'Card Simulator', icon: 'fa-calculator' },
+                            { id: 'ledger', title: 'Ledger', icon: 'fa-arrow-right-arrow-left' },
+                            { id: 'health', title: 'Health', icon: 'fa-heart-pulse' },
+                            { id: 'settings', title: 'Settings', icon: 'fa-sliders' }
+                        ].map(cat => (
+                            <div 
+                                key={cat.id}
+                                onClick={() => onSelectTab(cat.id)}
+                                className="flex flex-col items-center gap-2 cursor-pointer group transition hover:scale-110"
+                            >
+                                <div className="w-14 h-14 rounded-2xl ps3-glass-card flex items-center justify-center text-2xl text-white group-hover:border-indigo-400 group-hover:text-indigo-400 transition">
+                                    <i className={`fa-solid ${cat.icon}`}></i>
+                                </div>
+                                <span className="text-xs font-extrabold text-slate-300 group-hover:text-white whitespace-nowrap">{cat.title}</span>
+                            </div>
+                        ))}
+                    </div>
+
+                    {/* Vertical Active Screen Quick Card */}
+                    <div className="max-w-xl mx-auto ps3-glass-card rounded-3xl p-6 text-center space-y-4">
+                        <div className="w-12 h-12 rounded-2xl bg-indigo-600/40 border border-indigo-400 text-white text-xl flex items-center justify-center mx-auto">
+                            <i className="fa-solid fa-playstation"></i>
+                        </div>
+                        <h3 className="text-2xl font-black text-white">Interactive PS3 Finance Hub</h3>
+                        <p className="text-xs font-bold text-slate-300">
+                            Navigate horizontally across the CrossMediaBar or click any category icon to enter your financial dashboard modules.
+                        </p>
+                        <div className="pt-2 flex justify-center gap-6 text-xs font-extrabold text-indigo-300">
+                            <span>Net Worth: <strong>${currentNetWorth.toLocaleString()}</strong></span>
+                            <span>Liquid Cash: <strong>${totalLiquidCash.toLocaleString()}</strong></span>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function WiiMenuGrid({ currentNetWorth, totalLiquidCash, nextCardDue, currentMonthIncome, totalMonthlyOutflow, boxesCount, installmentsCount, gamerTag, theme, onSelectChannel }) {
+            const spendingRatio = currentMonthIncome > 0 ? (totalMonthlyOutflow / currentMonthIncome) * 100 : 0;
+
+            return (
+                <div className="space-y-6">
+                    <div className="text-center mb-2">
+                        <span className="text-xs font-black uppercase tracking-widest bg-black/20 text-slate-300 px-4 py-1.5 rounded-full border border-white/10 backdrop-blur">
+                            Select Financial Channel • WII CONSOLE MENU
+                        </span>
+                    </div>
+
+                    {/* 3x4 Channel Grid Matrix */}
+                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+                        <div onClick={() => onSelectChannel('overview')} className="wii-channel p-4 flex flex-col justify-between h-40 relative group cursor-pointer overflow-hidden">
+                            <div className="flex justify-between items-start">
+                                <span className="text-[10px] font-black uppercase tracking-wider opacity-60">Channel 01</span>
+                                <i className="fa-solid fa-chart-pie text-sky-500 text-2xl group-hover:scale-110 transition"></i>
+                            </div>
+                            <div className="my-auto text-center">
+                                <h3 className="font-extrabold text-lg leading-snug">Financial Overview</h3>
+                                <p className="text-xs font-bold text-sky-500 mt-1">Net: ${currentNetWorth.toLocaleString()}</p>
+                            </div>
+                            <div className="w-full bg-slate-200/20 h-1.5 rounded-full overflow-hidden">
+                                <div className="bg-sky-500 h-full w-full"></div>
+                            </div>
+                        </div>
+
+                        <div onClick={() => onSelectChannel('health')} className="wii-channel p-4 flex flex-col justify-between h-40 relative group cursor-pointer overflow-hidden">
+                            <div className="flex justify-between items-start">
+                                <span className="text-[10px] font-black uppercase tracking-wider opacity-60">Channel 02</span>
+                                <i className="fa-solid fa-heart-pulse text-emerald-500 text-2xl group-hover:scale-110 transition"></i>
+                            </div>
+                            <div className="my-auto text-center">
+                                <h3 className="font-extrabold text-lg leading-snug">Health Gauge</h3>
+                                <div className="mt-1 inline-block px-3 py-0.5 rounded-full text-[11px] font-bold text-white bg-emerald-500">
+                                    {spendingRatio > 100 ? 'Over-budget!' : `${Math.round(spendingRatio)}% Spent`}
+                                </div>
+                            </div>
+                            <div className="w-full bg-slate-200/20 h-1.5 rounded-full overflow-hidden">
+                                <div className={`h-full ${spendingRatio > 100 ? 'bg-rose-500' : 'bg-emerald-500'}`} style={{ width: `${Math.min(100, spendingRatio)}%` }}></div>
+                            </div>
+                        </div>
+
+                        <div onClick={() => onSelectChannel('cards')} className="wii-channel p-4 flex flex-col justify-between h-40 relative group cursor-pointer overflow-hidden">
+                            <div className="flex justify-between items-start">
+                                <span className="text-[10px] font-black uppercase tracking-wider opacity-60">Channel 03</span>
+                                <i className="fa-solid fa-calculator text-amber-500 text-2xl group-hover:scale-110 transition"></i>
+                            </div>
+                            <div className="my-auto text-center">
+                                <h3 className="font-extrabold text-lg leading-snug">Card Simulator</h3>
+                                <p className="text-xs text-amber-500 font-bold mt-1">{installmentsCount} Active Installments</p>
+                            </div>
+                            <div className="w-full bg-slate-200/20 h-1.5 rounded-full overflow-hidden">
+                                <div className="bg-amber-500 h-full w-2/3"></div>
+                            </div>
+                        </div>
+
+                        <div onClick={() => onSelectChannel('accounts')} className="wii-channel p-4 flex flex-col justify-between h-40 relative group cursor-pointer overflow-hidden">
+                            <div className="flex justify-between items-start">
+                                <span className="text-[10px] font-black uppercase tracking-wider opacity-60">Channel 04</span>
+                                <i className="fa-solid fa-boxes-stacked text-purple-500 text-2xl group-hover:scale-110 transition"></i>
+                            </div>
+                            <div className="my-auto text-center">
+                                <h3 className="font-extrabold text-lg leading-snug">Nu-Boxes Channel</h3>
+                                <p className="text-xs text-purple-500 font-bold mt-1">{boxesCount} Savings Goals</p>
+                            </div>
+                            <div className="w-full bg-slate-200/20 h-1.5 rounded-full overflow-hidden">
+                                <div className="bg-purple-500 h-full w-3/4"></div>
+                            </div>
+                        </div>
+
+                        <div onClick={() => onSelectChannel('ledger')} className="wii-channel p-4 flex flex-col justify-between h-40 relative group cursor-pointer overflow-hidden">
+                            <div className="flex justify-between items-start">
+                                <span className="text-[10px] font-black uppercase tracking-wider opacity-60">Channel 05</span>
+                                <i className="fa-solid fa-arrow-right-arrow-left text-teal-500 text-2xl group-hover:scale-110 transition"></i>
+                            </div>
+                            <div className="my-auto text-center">
+                                <h3 className="font-extrabold text-lg leading-snug">Cash Ledger</h3>
+                                <p className="text-xs text-teal-500 font-bold mt-1">+${currentMonthIncome} Income</p>
+                            </div>
+                            <div className="w-full bg-slate-200/20 h-1.5 rounded-full overflow-hidden">
+                                <div className="bg-teal-500 h-full w-1/2"></div>
+                            </div>
+                        </div>
+
+                        <div onClick={() => onSelectChannel('cards')} className="wii-channel p-4 flex flex-col justify-between h-40 relative group cursor-pointer overflow-hidden">
+                            <div className="flex justify-between items-start">
+                                <span className="text-[10px] font-black uppercase tracking-wider opacity-60">Channel 06</span>
+                                <i className="fa-solid fa-calendar-check text-rose-500 text-2xl group-hover:scale-110 transition"></i>
+                            </div>
+                            <div className="my-auto text-center">
+                                <h3 className="font-extrabold text-lg leading-snug">Next Due Card</h3>
+                                {nextCardDue ? (
+                                    <p className="text-xs text-rose-500 font-bold mt-1">${nextCardDue.billAmount.toFixed(2)} in {nextCardDue.daysUntil} days</p>
+                                ) : (
+                                    <p className="text-xs opacity-50 font-bold">No Card Due</p>
+                                )}
+                            </div>
+                            <div className="w-full bg-slate-200/20 h-1.5 rounded-full overflow-hidden">
+                                <div className="bg-rose-500 h-full w-full"></div>
+                            </div>
+                        </div>
+
+                        <div onClick={() => onSelectChannel('settings')} className="wii-channel p-4 flex flex-col justify-between h-40 relative group cursor-pointer overflow-hidden border-2 border-sky-400">
+                            <div className="flex justify-between items-start">
+                                <span className="text-[10px] font-black uppercase tracking-wider opacity-60">Channel 07</span>
+                                <i className="fa-solid fa-sliders text-sky-500 text-2xl group-hover:rotate-45 transition duration-300"></i>
+                            </div>
+                            <div className="my-auto text-center">
+                                <h3 className="font-extrabold text-lg leading-snug">Console Settings</h3>
+                                <p className="text-xs text-sky-500 font-bold mt-1">Switch System UI</p>
+                            </div>
+                            <div className="w-full bg-slate-200/20 h-1.5 rounded-full overflow-hidden">
+                                <div className="bg-sky-400 h-full w-full"></div>
+                            </div>
+                        </div>
+
+                        <div onClick={() => onSelectChannel('settings')} className="wii-channel p-4 flex flex-col justify-between h-40 relative group cursor-pointer overflow-hidden">
+                            <div className="flex justify-between items-start">
+                                <span className="text-[10px] font-black uppercase tracking-wider opacity-60">Gamer Plaza</span>
+                                <i className="fa-solid fa-user-astronaut text-indigo-500 text-2xl"></i>
+                            </div>
+                            <div className="my-auto text-center">
+                                <h3 className="font-extrabold text-base">{gamerTag}</h3>
+                                <p className="text-xs text-indigo-500 font-bold">Account Holder</p>
+                            </div>
+                            <div className="w-full bg-slate-200/20 h-1.5 rounded-full overflow-hidden">
+                                <div className="bg-indigo-500 h-full w-1/3"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function SettingsTab({ theme, setTheme, gamerTag, setGamerTag, setAccounts, setBoxes, setInstallments, setTransactions, showToast }) {
+            const handleResetData = () => {
+                setAccounts(INITIAL_ACCOUNTS);
+                setBoxes(INITIAL_BOXES);
+                setInstallments(INITIAL_INSTALLMENTS);
+                setTransactions(INITIAL_TRANSACTIONS);
+                showToast("Reset application data to initial demo state!");
+            };
+
+            return (
+                <div className="space-y-8 max-w-4xl mx-auto">
+                    <div>
+                        <h3 className="text-xl font-extrabold mb-2 flex items-center gap-2">
+                            <i className="fa-solid fa-gamepad text-emerald-400"></i>
+                            Select Active Retro Console UI
+                        </h3>
+                        <p className="text-xs opacity-70 mb-4 font-bold">Click any console below to immediately transform the layout and navigation paradigm!</p>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            {CONSOLE_THEMES.map(t => (
+                                <div 
+                                    key={t.id}
+                                    onClick={() => {
+                                        setTheme(t.id);
+                                        showToast(`Console system switched to ${t.name}!`);
+                                    }}
+                                    className={`p-5 rounded-3xl border-4 cursor-pointer transition-all flex flex-col justify-between h-36 ${
+                                        theme === t.id 
+                                            ? 'border-emerald-500 bg-emerald-500/10 shadow-lg scale-102' 
+                                            : 'border-slate-700 bg-slate-900/40 hover:border-slate-500'
+                                    }`}
+                                >
+                                    <div className="flex justify-between items-start">
+                                        <div className="flex items-center gap-3">
+                                            <div className={`w-10 h-10 rounded-2xl ${t.bgBadge} text-white flex items-center justify-center text-xl shadow-md`}>
+                                                <i className={`fa-brands ${t.icon}`}></i>
+                                            </div>
+                                            <div>
+                                                <h4 className="font-extrabold text-base">{t.name}</h4>
+                                                <span className={`text-[10px] font-black uppercase ${t.accent}`}>
+                                                    {theme === t.id ? 'Active Console UI' : 'Click to Switch UI'}
+                                                </span>
+                                            </div>
+                                        </div>
+                                        {theme === t.id && (
+                                            <i className="fa-solid fa-circle-check text-emerald-400 text-xl"></i>
+                                        )}
+                                    </div>
+                                    <p className="text-xs opacity-70 font-semibold">{t.desc}</p>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    {/* Gamertag Profile Customization */}
+                    <div className="bg-black/20 border-2 border-slate-700/50 rounded-3xl p-6 space-y-4">
+                        <h3 className="text-lg font-extrabold flex items-center gap-2">
+                            <i className="fa-solid fa-id-card text-emerald-400"></i>
+                            Gamertag & User Profile
+                        </h3>
+                        <div>
+                            <label className="block text-xs font-bold opacity-70 mb-1">Gamertag / User ID</label>
+                            <input 
+                                type="text" 
+                                value={gamerTag}
+                                onChange={e => setGamerTag(e.target.value)}
+                                className="w-full max-w-md bg-white/10 border-2 border-slate-600 rounded-2xl px-4 py-2.5 text-sm font-extrabold text-white focus:outline-none focus:border-emerald-500"
+                            />
+                        </div>
+                    </div>
+
+                    {/* System Data Actions */}
+                    <div className="bg-black/20 border-2 border-slate-700/50 rounded-3xl p-6 space-y-4">
+                        <h3 className="text-lg font-extrabold text-rose-500 flex items-center gap-2">
+                            <i className="fa-solid fa-triangle-exclamation"></i>
+                            Console Memory Reset
+                        </h3>
+                        <button 
+                            onClick={handleResetData}
+                            className="px-6 py-3 rounded-2xl font-extrabold text-xs text-rose-400 bg-rose-950/60 border border-rose-600/50 hover:bg-rose-900/80 flex items-center gap-2 transition"
+                        >
+                            <i className="fa-solid fa-rotate-left"></i>
+                            <span>Reset Application Data</span>
+                        </button>
+                    </div>
+                </div>
+            );
+        }
+
+        function HealthMeterTab({ currentMonthIncome, currentDirectExpenses, currentMonthlyCardCommitments, totalMonthlyOutflow }) {
+            const spendingRatio = currentMonthIncome > 0 ? (totalMonthlyOutflow / currentMonthIncome) * 100 : 0;
+            const remainingCash = currentMonthIncome - totalMonthlyOutflow;
+
+            return (
+                <div className="space-y-6 max-w-3xl mx-auto">
+                    <div className="bg-slate-900/90 border-4 border-slate-700 rounded-3xl p-6 text-center space-y-6 shadow-inner text-white">
+                        <div className="inline-block px-4 py-1.5 rounded-full border-2 border-slate-600 bg-black/40 text-xs font-black uppercase tracking-wider">
+                            Income vs. Outflow Cash Burn Gauge
+                        </div>
+
+                        <div className="relative py-2">
+                            <div className="text-5xl sm:text-7xl font-black tracking-tight text-white">
+                                {Math.round(spendingRatio)}%
+                            </div>
+                            <span className="text-xs font-bold text-slate-400 uppercase tracking-widest block mt-1">
+                                Of Monthly Income Committed
+                            </span>
+
+                            <div className="w-full h-8 bg-slate-800 rounded-full border-2 border-slate-700 p-1 mt-6 overflow-hidden shadow-inner flex">
+                                <div 
+                                    className={`h-full rounded-full transition-all duration-700 ${
+                                        spendingRatio > 100 ? 'bg-gradient-to-r from-rose-500 to-red-600' : 'bg-gradient-to-r from-emerald-400 to-green-500'
+                                    }`}
+                                    style={{ width: `${Math.min(100, spendingRatio)}%` }}
+                                ></div>
+                            </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-left pt-2">
+                            <div className="bg-slate-800/80 border border-slate-700 rounded-2xl p-4">
+                                <span className="text-xs font-bold text-slate-400 block">Monthly Income</span>
+                                <span className="text-xl font-extrabold text-emerald-400">+${currentMonthIncome.toLocaleString()}</span>
+                            </div>
+                            <div className="bg-slate-800/80 border border-slate-700 rounded-2xl p-4">
+                                <span className="text-xs font-bold text-slate-400 block">Total Outflows</span>
+                                <span className="text-xl font-extrabold text-rose-400">-${totalMonthlyOutflow.toLocaleString()}</span>
+                            </div>
+                            <div className="bg-slate-800/80 border border-slate-700 rounded-2xl p-4">
+                                <span className="text-xs font-bold text-slate-400 block">Disposable Cash</span>
+                                <span className={`text-xl font-extrabold ${remainingCash >= 0 ? 'text-sky-400' : 'text-rose-400'}`}>
+                                    ${remainingCash.toLocaleString()}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function OverviewTab({ currentNetWorth, totalBankBalance, totalBoxesBalance, totalLiquidCash, totalCardLiabilities, currentMonthIncome, currentDirectExpenses, currentMonthlyCardCommitments, nextCardDue, accounts, boxes, cards, installments, setActiveTab }) {
+            return (
+                <div className="space-y-8">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <WiiKpiCard title="Net Worth" value={`$${currentNetWorth.toLocaleString()}`} subtitle="Liquid Cash minus Liabilities" icon="fa-trophy" color="from-sky-400 to-blue-600" />
+                        <WiiKpiCard title="Nu-Boxes Savings" value={`$${totalBoxesBalance.toLocaleString()}`} subtitle={`${boxes.length} Active Caixinhas`} icon="fa-box-archive" color="from-purple-500 to-indigo-600" />
+                        <WiiKpiCard title="Next Card Due" value={nextCardDue ? `$${nextCardDue.billAmount.toFixed(2)}` : '$0.00'} subtitle={nextCardDue ? `${nextCardDue.name} in ${nextCardDue.daysUntil} days` : 'No Card Due'} icon="fa-calendar-check" color="from-rose-400 to-pink-600" />
+                        <WiiKpiCard title="Monthly Card Bills" value={`$${currentMonthlyCardCommitments.toLocaleString()}`} subtitle={`${installments.length} Active Installments`} icon="fa-credit-card" color="from-amber-400 to-orange-500" />
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div className="bg-slate-900/80 border border-slate-700 rounded-3xl p-5 shadow-sm">
+                            <div className="flex justify-between items-center mb-4">
+                                <h3 className="font-bold text-white text-lg flex items-center gap-2">
+                                    <i className="fa-solid fa-building-columns text-emerald-400"></i>
+                                    Bank Accounts
+                                </h3>
+                                <button onClick={() => setActiveTab('accounts')} className="text-xs font-extrabold text-emerald-400 hover:underline">Manage</button>
+                            </div>
+                            <div className="space-y-3">
+                                {accounts.map(acc => (
+                                    <div key={acc.id} className="p-3.5 bg-slate-800/90 border border-slate-700 rounded-2xl flex justify-between items-center">
+                                        <div className="flex items-center gap-3">
+                                            <div className={`w-10 h-10 rounded-xl bg-gradient-to-tr ${acc.color} text-white flex items-center justify-center font-bold text-sm`}>
+                                                <i className={`fa-solid ${acc.icon}`}></i>
+                                            </div>
+                                            <div>
+                                                <p className="font-extrabold text-sm text-white">{acc.name}</p>
+                                                <p className="text-xs text-slate-400 capitalize">{acc.type}</p>
+                                            </div>
+                                        </div>
+                                        <span className="font-extrabold text-white">${acc.balance.toLocaleString()}</span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+
+                        <div className="bg-slate-900/80 border border-slate-700 rounded-3xl p-5 shadow-sm">
+                            <div className="flex justify-between items-center mb-4">
+                                <h3 className="font-bold text-white text-lg flex items-center gap-2">
+                                    <i className="fa-solid fa-boxes-stacked text-purple-400"></i>
+                                    Nu-Boxes Goals
+                                </h3>
+                                <button onClick={() => setActiveTab('accounts')} className="text-xs font-extrabold text-purple-400 hover:underline">View All</button>
+                            </div>
+                            <div className="space-y-3">
+                                {boxes.map(box => {
+                                    const percent = Math.min(100, Math.round((box.currentAmount / box.targetAmount) * 100));
+                                    return (
+                                        <div key={box.id} className="p-3.5 bg-slate-800/90 border border-slate-700 rounded-2xl">
+                                            <div className="flex justify-between items-center mb-1">
+                                                <span className="font-extrabold text-sm text-white">{box.name}</span>
+                                                <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-purple-900/80 text-purple-300">
+                                                    {box.yieldRate}
+                                                </span>
+                                            </div>
+                                            <div className="flex justify-between text-xs font-bold text-slate-400 mb-2">
+                                                <span>${box.currentAmount.toLocaleString()} saved</span>
+                                                <span>Goal: ${box.targetAmount.toLocaleString()} ({percent}%)</span>
+                                            </div>
+                                            <div className="w-full h-2 bg-slate-700 rounded-full overflow-hidden">
+                                                <div className="h-full bg-gradient-to-r from-purple-500 to-pink-500 rounded-full" style={{ width: `${percent}%` }}></div>
+                                            </div>
+                                        </div>
+                                    );
+                                })}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function WiiKpiCard({ title, value, subtitle, icon, color }) {
+            return (
+                <div className="bg-slate-900/80 border border-slate-700 rounded-3xl p-5 shadow-sm relative overflow-hidden flex items-center justify-between text-white">
+                    <div>
+                        <p className="text-xs font-black text-slate-400 uppercase tracking-wider mb-1">{title}</p>
+                        <h4 className="text-2xl font-black tracking-tight">{value}</h4>
+                        <p className="text-xs text-slate-400 font-bold mt-1">{subtitle}</p>
+                    </div>
+                    <div className={`w-12 h-12 rounded-2xl bg-gradient-to-tr ${color} flex items-center justify-center text-white text-xl shadow-md`}>
+                        <i className={`fa-solid ${icon}`}></i>
+                    </div>
+                </div>
+            );
+        }
+
+        function AccountsTab({ accounts, setAccounts, boxes, setBoxes, showToast }) {
+            const [selectedBox, setSelectedBox] = useState(null);
+            const [amountToMove, setAmountToMove] = useState('');
+
+            const handleDepositWithdraw = (isDeposit) => {
+                const val = parseFloat(amountToMove);
+                if (!val || !selectedBox) return;
+
+                setBoxes(boxes.map(b => {
+                    if (b.id === selectedBox.id) {
+                        const updated = isDeposit ? b.currentAmount + val : Math.max(0, b.currentAmount - val);
+                        return { ...b, currentAmount: updated };
+                    }
+                    return b;
+                }));
+
+                showToast(`${isDeposit ? 'Deposited' : 'Withdrawn'} $${val} ${isDeposit ? 'to' : 'from'} ${selectedBox.name}`);
+                setSelectedBox(null);
+                setAmountToMove('');
+            };
+
+            return (
+                <div className="space-y-6">
+                    <div>
+                        <h3 className="text-lg font-black mb-3 flex items-center gap-2">
+                            <i className="fa-solid fa-building-columns text-emerald-400"></i>
+                            Bank Accounts
+                        </h3>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            {accounts.map(acc => (
+                                <div key={acc.id} className="bg-slate-900/80 border border-slate-700 rounded-3xl p-5 shadow-sm">
+                                    <div className="flex justify-between items-center mb-3">
+                                        <div className={`w-10 h-10 rounded-xl bg-gradient-to-tr ${acc.color} text-white flex items-center justify-center text-base`}>
+                                            <i className={`fa-solid ${acc.icon}`}></i>
+                                        </div>
+                                        <span className="text-xs font-extrabold px-3 py-1 rounded-full bg-slate-800 text-slate-300 capitalize">
+                                            {acc.type}
+                                        </span>
+                                    </div>
+                                    <p className="text-xs font-bold text-slate-400 mb-1">{acc.name}</p>
+                                    <h4 className="text-2xl font-black text-white">${acc.balance.toLocaleString()}</h4>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 className="text-lg font-black mb-3 flex items-center gap-2">
+                            <i className="fa-solid fa-boxes-stacked text-purple-400"></i>
+                            Nu-Boxes Savings Targets
+                        </h3>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            {boxes.map(box => {
+                                const percent = Math.min(100, Math.round((box.currentAmount / box.targetAmount) * 100));
+                                return (
+                                    <div key={box.id} className="bg-slate-900/80 border border-slate-700 rounded-3xl p-5 flex flex-col justify-between shadow-sm">
+                                        <div>
+                                            <div className="flex justify-between items-start mb-2">
+                                                <h4 className="font-extrabold text-white text-base">{box.name}</h4>
+                                                <span className="text-[10px] font-black px-2 py-0.5 rounded bg-purple-900/80 text-purple-300">
+                                                    {box.yieldRate}
+                                                </span>
+                                            </div>
+                                            <div className="my-3">
+                                                <div className="flex justify-between text-xs font-bold text-slate-400 mb-1">
+                                                    <span>${box.currentAmount.toLocaleString()} saved</span>
+                                                    <span>Goal: ${box.targetAmount.toLocaleString()}</span>
+                                                </div>
+                                                <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                                                    <div className="h-full bg-gradient-to-r from-purple-500 to-pink-500 rounded-full" style={{ width: `${percent}%` }}></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <button 
+                                            onClick={() => setSelectedBox(box)}
+                                            className="px-4 py-2 rounded-xl text-xs font-extrabold bg-purple-600 text-white hover:bg-purple-500 mt-2 transition"
+                                        >
+                                            Deposit / Withdraw
+                                        </button>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </div>
+
+                    {selectedBox && (
+                        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+                            <div className="bg-slate-900 border-4 border-slate-700 rounded-3xl w-full max-w-sm p-6 shadow-2xl space-y-4 text-white">
+                                <div className="flex justify-between items-center border-b border-slate-700 pb-3">
+                                    <h3 className="font-extrabold text-lg">Manage "{selectedBox.name}"</h3>
+                                    <button onClick={() => setSelectedBox(null)} className="text-slate-400 hover:text-white">
+                                        <i className="fa-solid fa-xmark"></i>
+                                    </button>
+                                </div>
+                                <p className="text-xs font-bold text-slate-400">Current Saved: <strong className="text-purple-400">${selectedBox.currentAmount.toLocaleString()}</strong></p>
+                                <div>
+                                    <label className="block text-xs font-bold text-slate-400 mb-1">Amount ($)</label>
+                                    <input 
+                                        type="number" 
+                                        placeholder="100.00" 
+                                        value={amountToMove} 
+                                        onChange={e => setAmountToMove(e.target.value)}
+                                        className="w-full bg-slate-800 border-2 border-slate-700 rounded-2xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-purple-500"
+                                    />
+                                </div>
+                                <div className="grid grid-cols-2 gap-3 pt-2">
+                                    <button 
+                                        onClick={() => handleDepositWithdraw(false)}
+                                        className="py-2.5 rounded-2xl text-xs font-extrabold bg-rose-900/60 text-rose-300 border border-rose-600/50"
+                                    >
+                                        Withdraw
+                                    </button>
+                                    <button 
+                                        onClick={() => handleDepositWithdraw(true)}
+                                        className="py-2.5 rounded-2xl text-xs font-extrabold bg-emerald-600 text-white hover:bg-emerald-500"
+                                    >
+                                        Deposit
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </div>
+            );
+        }
+
+        function LedgerTab({ transactions, setTransactions, accounts, setAccounts, showToast }) {
+            return (
+                <div className="space-y-6">
+                    <div className="bg-slate-900/80 border border-slate-700 rounded-3xl overflow-hidden shadow-sm">
+                        <div className="p-4 border-b border-slate-700 flex justify-between items-center">
+                            <h3 className="font-extrabold text-white text-base">Cash Ledger Records</h3>
+                            <span className="text-xs font-bold text-slate-400">{transactions.length} Total Logs</span>
+                        </div>
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left border-collapse">
+                                <thead>
+                                    <tr className="bg-slate-800/80 text-slate-400 text-xs font-black uppercase tracking-wider border-b border-slate-700">
+                                        <th className="py-3 px-4">Date</th>
+                                        <th className="py-3 px-4">Description</th>
+                                        <th className="py-3 px-4">Category</th>
+                                        <th className="py-3 px-4 text-right">Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody className="divide-y divide-slate-800 text-sm font-bold text-slate-200">
+                                    {transactions.map(tx => (
+                                        <tr key={tx.id} className="hover:bg-slate-800/50 transition">
+                                            <td className="py-3.5 px-4 text-slate-400 text-xs">{tx.date}</td>
+                                            <td className="py-3.5 px-4 text-white">{tx.description}</td>
+                                            <td className="py-3.5 px-4">
+                                                <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300">
+                                                    {tx.category}
+                                                </span>
+                                            </td>
+                                            <td className={`py-3.5 px-4 text-right font-black ${tx.type === 'income' ? 'text-emerald-400' : 'text-rose-400'}`}>
+                                                {tx.type === 'income' ? '+' : '-'}${tx.amount.toFixed(2)}
+                                            </td>
+                                        </tr>
+                                    ))}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function CardsAndSimulatorTab({ cards, setCards, installments, setInstallments, currentMonthIncome, showToast }) {
+            const chartRef = useRef(null);
+            const chartInstance = useRef(null);
+
+            const [simDescription, setSimDescription] = useState('');
+            const [simTotalAmount, setSimTotalAmount] = useState('1200');
+            const [simInstallmentsCount, setSimInstallmentsCount] = useState('12');
+            const [simCardId, setSimCardId] = useState(cards[0]?.id || '');
+
+            const simMonthlyCost = (parseFloat(simTotalAmount) || 0) / (parseInt(simInstallmentsCount) || 1);
+
+            const generateProjectionData = () => {
+                const months = ['Jul 26', 'Aug 26', 'Sep 26', 'Oct 26', 'Nov 26', 'Dec 26', 'Jan 27', 'Feb 27', 'Mar 27', 'Apr 27', 'May 27', 'Jun 27'];
+                
+                const existingData = months.map((m, idx) => {
+                    return installments.reduce((sum, inst) => {
+                        if (idx < inst.remainingInstallments) return sum + inst.monthlyAmount;
+                        return sum;
+                    }, 0);
+                });
+
+                const simCount = parseInt(simInstallmentsCount) || 0;
+                const simulatedData = existingData.map((existingVal, idx) => {
+                    if (simDescription && simCount > 0 && idx < simCount) return existingVal + simMonthlyCost;
+                    return existingVal;
+                });
+
+                return { months, existingData, simulatedData };
+            };
+
+            useEffect(() => {
+                if (!chartRef.current) return;
+                const ctx = chartRef.current.getContext('2d');
+                const { months, existingData, simulatedData } = generateProjectionData();
+
+                if (chartInstance.current) chartInstance.current.destroy();
+
+                chartInstance.current = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: months,
+                        datasets: [
+                            { label: 'Current Cards Bill ($)', data: existingData, backgroundColor: 'rgba(16, 124, 65, 0.8)', borderRadius: 8 },
+                            { label: 'With New Simulated Purchase ($)', data: simulatedData, backgroundColor: 'rgba(244, 63, 94, 0.8)', borderRadius: 8 }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { labels: { color: '#f8fafc', font: { family: 'M PLUS Rounded 1c', weight: 'bold' } } } },
+                        scales: {
+                            x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { family: 'M PLUS Rounded 1c', weight: 'bold' } } },
+                            y: { grid: { color: 'rgba(255,255,255,0.1)' }, ticks: { color: '#94a3b8', font: { family: 'M PLUS Rounded 1c', weight: 'bold' } }, beginAtZero: true }
+                        }
+                    }
+                });
+
+                return () => { if (chartInstance.current) chartInstance.current.destroy(); };
+            }, [installments, simTotalAmount, simInstallmentsCount, simDescription]);
+
+            const handleCommitSimulatedPurchase = (e) => {
+                e.preventDefault();
+                if (!simDescription || !simTotalAmount || !simInstallmentsCount) return;
+
+                const total = parseFloat(simTotalAmount);
+                const count = parseInt(simInstallmentsCount);
+
+                const newInst = {
+                    id: `inst-${Date.now()}`,
+                    description: simDescription,
+                    cardId: simCardId,
+                    totalAmount: total,
+                    totalInstallments: count,
+                    remainingInstallments: count,
+                    monthlyAmount: total / count,
+                    category: 'Simulated Purchase'
+                };
+
+                setInstallments([...installments, newInst]);
+                showToast(`Committed "${simDescription}" in ${count}x installments!`);
+                setSimDescription('');
+            };
+
+            return (
+                <div className="space-y-8">
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div className="bg-slate-900/80 border border-slate-700 rounded-3xl p-5 shadow-sm space-y-4">
+                            <h3 className="font-extrabold text-white text-lg border-b border-slate-700 pb-3 flex items-center gap-2">
+                                <i className="fa-solid fa-calculator text-emerald-400"></i>
+                                Purchase Calculator
+                            </h3>
+
+                            <form onSubmit={handleCommitSimulatedPurchase} className="space-y-4">
+                                <div>
+                                    <label className="block text-xs font-bold text-slate-400 mb-1">Item / Expense Name</label>
+                                    <input 
+                                        type="text" 
+                                        placeholder="e.g. New Laptop, Flight Tickets" 
+                                        value={simDescription} 
+                                        onChange={e => setSimDescription(e.target.value)}
+                                        className="w-full bg-slate-800 border border-slate-700 rounded-2xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-emerald-500"
+                                    />
+                                </div>
+
+                                <div className="grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-400 mb-1">Total Cost ($)</label>
+                                        <input 
+                                            type="number" 
+                                            value={simTotalAmount} 
+                                            onChange={e => setSimTotalAmount(e.target.value)}
+                                            className="w-full bg-slate-800 border border-slate-700 rounded-2xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-emerald-500"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-bold text-slate-400 mb-1">Months (1x to 24x)</label>
+                                        <select 
+                                            value={simInstallmentsCount} 
+                                            onChange={e => setSimInstallmentsCount(e.target.value)}
+                                            className="w-full bg-slate-800 border border-slate-700 rounded-2xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-emerald-500"
+                                        >
+                                            <option value="1">1x Single</option>
+                                            <option value="3">3x Months</option>
+                                            <option value="6">6x Months</option>
+                                            <option value="10">10x Months</option>
+                                            <option value="12">12x Months</option>
+                                            <option value="18">18x Months</option>
+                                            <option value="24">24x Months</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div className="p-4 rounded-2xl bg-emerald-950/60 border border-emerald-600/40 space-y-1">
+                                    <span className="text-xs font-bold text-emerald-400 block">Monthly Bill Impact:</span>
+                                    <span className="text-2xl font-black text-emerald-300">+${simMonthlyCost.toFixed(2)}/mo</span>
+                                </div>
+
+                                <button 
+                                    type="submit" 
+                                    disabled={!simDescription}
+                                    className="w-full py-3 rounded-2xl font-extrabold text-sm bg-emerald-600 text-white hover:bg-emerald-500 shadow-md disabled:opacity-50 transition"
+                                >
+                                    <i className="fa-solid fa-plus mr-1"></i>
+                                    Commit Purchase
+                                </button>
+                            </form>
+                        </div>
+
+                        <div className="lg:col-span-2 bg-slate-900/80 border border-slate-700 rounded-3xl p-5 shadow-sm flex flex-col justify-between">
+                            <div>
+                                <h3 className="font-extrabold text-white text-base mb-1">12-Month Card Bill Projection</h3>
+                                <p className="text-xs font-bold text-slate-400 mb-4">See how future card payments accumulate month over month.</p>
+                                <div className="w-full h-64 relative">
+                                    <canvas ref={chartRef}></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    </script>
+</body>
+</html>

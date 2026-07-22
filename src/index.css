@@ -1,0 +1,112 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  font-family: 'M PLUS Rounded 1c', sans-serif;
+  user-select: none;
+  overflow-x: hidden;
+  transition:
+    background 0.4s ease,
+    color 0.4s ease;
+}
+
+/* --- THEME 1: NINTENDO WII --- */
+body.theme-wii {
+  background: radial-gradient(circle at center, #f8fafc 0%, #e2e8f0 100%);
+  color: #334155;
+}
+.theme-wii .wii-channel {
+  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 60%, #e2e8f0 100%);
+  border: 3px solid #cbd5e1;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.9),
+    0 6px 12px rgba(0, 0, 0, 0.08);
+  border-radius: 1.5rem;
+}
+.theme-wii .wii-channel:hover {
+  transform: scale(1.04);
+  border-color: #00a3e0;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 1),
+    0 0 20px rgba(0, 163, 224, 0.45),
+    0 10px 20px rgba(0, 0, 0, 0.12);
+}
+
+/* --- THEME 2: XBOX 360 DASHBOARD --- */
+body.theme-xbox360 {
+  background: radial-gradient(circle at top center, #111827 0%, #030712 100%);
+  color: #f8fafc;
+}
+.xbox-blade-tab {
+  clip-path: polygon(0 0, 92% 0, 100% 100%, 0 100%);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.xbox-card-tile {
+  background: linear-gradient(135deg, rgba(30, 41, 59, 0.9) 0%, rgba(15, 23, 42, 0.95) 100%);
+  border: 2px solid rgba(16, 124, 65, 0.4);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 10px 25px rgba(0, 0, 0, 0.5);
+}
+.xbox-card-tile:hover {
+  border-color: #107c41;
+  box-shadow:
+    0 0 25px rgba(16, 124, 65, 0.8),
+    inset 0 0 12px rgba(16, 124, 65, 0.5);
+  transform: translateY(-3px) scale(1.02);
+}
+
+/* --- THEME 3: PLAYSTATION 3 XMB --- */
+body.theme-ps3 {
+  background: linear-gradient(135deg, #090d16 0%, #111827 50%, #1e1b4b 100%);
+  color: #f8fafc;
+}
+.ps3-glass-card {
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+}
+.ps3-glass-card:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.5);
+  box-shadow: 0 0 25px rgba(255, 255, 255, 0.3);
+}
+
+/* --- THEME 4: GAMECUBE --- */
+body.theme-gamecube {
+  background: radial-gradient(circle at center, #3b2d82 0%, #1b1242 100%);
+  color: #f1f5f9;
+}
+
+.wii-button {
+  background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+  border: 2px solid #94a3b8;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 4px 6px rgba(0, 0, 0, 0.1);
+  transition: all 0.15s ease;
+}
+.wii-button:hover {
+  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+  color: white;
+  border-color: #0369a1;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.5);
+}
+
+.wii-scanlines {
+  background: linear-gradient(rgba(255, 255, 255, 0) 50%, rgba(0, 0, 0, 0.02) 50%);
+  background-size: 100% 4px;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.1);
+}
+::-webkit-scrollbar-thumb {
+  background: #00a3e0;
+  border-radius: 999px;
+}
