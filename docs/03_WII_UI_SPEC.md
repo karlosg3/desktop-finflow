@@ -1,5 +1,14 @@
 # Wii Design System & Multi-Console Theme Engine Specification
 
+> **Status**: design spec, not a description of current behavior. The Wii theme (§1) is fully
+> implemented as described. The multi-console engine (§2) is only partially real: switching themes
+> updates `document.body`'s class and persists the choice, and `src/index.css` defines
+> page-background rules for Xbox 360/PS3/GameCube, but no component in `src/components/` or
+> `src/pages/` ever applies the theme-specific classes below (`.xbox-card-tile`,
+> `.ps3-glass-card`, etc.) — every card/tile/button hardcodes `wii-channel`/`wii-button`
+> regardless of the active theme. `theme-mobile` has no CSS at all. See `00_CURRENT_STATE.md` for
+> the full breakdown.
+
 ## 1. Nintendo Wii Channel Grid UI Architecture
 
 The Wii UI layout is designed around a responsive **3x4 Channel Grid** featuring glossy rounded rectangular tiles, iconic Wii sky-blue accents, smooth hover physics, and an interactive digital clock dock.

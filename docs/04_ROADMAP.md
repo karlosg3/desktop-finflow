@@ -1,28 +1,42 @@
 # Implementation Roadmap & Action Plan
 
-## Phase 1: Environment & Foundation Setup (Current)
-- [x] Create project documentation plan & specifications (`docs/01_ARCHITECTURE.md`, `02_FUNCTIONAL_SPEC.md`, `03_WII_UI_SPEC.md`, `04_ROADMAP.md`).
-- [ ] Create `deno.json` configuration file with Deno task definitions and import mappings.
-- [ ] Create `.env` and `.env.example` templates for database authentication.
+> Checkboxes updated to reflect actual implementation state as of 2026-07-22 (previously left
+> unchecked even after the corresponding work shipped). See `00_CURRENT_STATE.md` for the detailed
+> as-built breakdown this roadmap summarizes.
 
-## Phase 2: Database Layer & Data Access ("Make It Work" Priority #1)
-- [ ] Create `db/schema.sql` migration script for Neon PostgreSQL.
-- [ ] Create `db/client.ts` Deno PostgreSQL connection module with TLS support.
-- [ ] Implement repositories for accounts, boxes, cards, transactions, and installments.
-- [ ] Write fallback mock data handler for offline operation.
+## Phase 1: Environment & Foundation Setup
+- [x] Project documentation (`docs/01_ARCHITECTURE.md`–`04_ROADMAP.md`, plus `00_CURRENT_STATE.md`
+      and `05_MIGRATION_WORKFLOW.md`).
+- [x] `deno.json` with Deno Desktop task definitions.
+- [x] `.env` / `.env.example` templates for database authentication.
+
+## Phase 2: Database Layer & Data Access
+- [x] `src/db/schema.ts` (Drizzle) as schema source of truth, with generated migrations committed
+      under `drizzle/`.
+- [x] Neon client wiring (`src/db/index.ts`, `@neondatabase/serverless` + `drizzle-orm/neon-http`).
+- [x] CRUD API layer for accounts, boxes, cards, transactions, installments, settings
+      (`src/api/*.api.ts`).
+- [x] In-memory fallback for offline / no-`DATABASE_URL` operation.
 
 ## Phase 3: Core Financial Calculation Engines
-- [ ] Implement `src/services/netWorth.ts` (Calculates liquid assets minus card liabilities).
-- [ ] Implement `src/services/healthMeter.ts` (Burn rate gauge ratio calculation).
-- [ ] Implement `src/services/installmentSimulator.ts` (12-month projections engine for Chart.js).
+- [x] Net worth calculation (inline in `DashboardPage.tsx`, not a separate `services/` module as
+      originally planned).
+- [ ] Financial health / burn-rate gauge — **not implemented**, no calculation or UI exists.
+- [x] 12-month installment projection + purchase simulator (`CardsPage.tsx` +
+      `InstallmentChart.tsx`).
 
-## Phase 4: Wii UI Engine & Component Modularization ("Wii-like UI" Priority #2)
-- [ ] Modularize React components from `docs/finflow_multi_console_mobile_app.html`.
-- [ ] Build 3x4 Wii Channel Grid view (`src/ui/components/WiiGrid.tsx`).
-- [ ] Build Wii Channel Modal containers (`src/ui/components/WiiChannelModal.tsx`).
-- [ ] Build Wii Clock & Bottom Navigation Dock.
-- [ ] Wire multi-theme provider for Wii, Xbox 360, PS3, GameCube, and Mobile interfaces.
+## Phase 4: Wii UI Engine & Component Modularization
+- [x] React components modularized under `src/components/` and `src/pages/`.
+- [x] Wii-style channel cards, header, and bottom dock (`WiiChannelCard`, `WiiHeader`, `WiiDock`).
+- [x] Theme selector UI + persisted `activeTheme` setting.
+- [ ] Full multi-theme component styling — **only the Wii theme is fully styled**; Xbox 360, PS3,
+      and GameCube only recolor the page background, and Mobile has no CSS at all. See
+      `00_CURRENT_STATE.md` for the gap.
+- [ ] Cash Ledger UI — **not implemented**; `transactions` table/API exist with no page or route.
 
 ## Phase 5: Desktop Executable Packaging & Distribution
-- [ ] Test application build on Linux and Windows.
-- [ ] Package standalone Deno Desktop binaries (`deno compile`).
+- [x] `deno task desktop:dev` / `desktop:build` launch the app in a Deno Desktop webview window
+      (fixed this session — the tasks previously used an invalid `--include-as-is` flag).
+- [ ] Package a standalone binary into `bin/linux|windows|macos` — **not wired up**; the
+      `desktop:build` task never passes `-o`/`--output`, so no executable has ever been produced.
+- [ ] Test on Windows (only verified on Linux so far).

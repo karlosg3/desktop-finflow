@@ -1,3 +1,11 @@
+> **Status**: this is the original Software Requirements Specification, kept for historical
+> context. It describes a Deno-native backend (`deno.land/x/postgres`, root-level `main.ts`) that
+> was abandoned during migration — the app now runs as a Vite/React SPA with Neon accessed
+> directly via Drizzle, packaged by Deno Desktop rather than a hand-rolled Deno backend. It also
+> lists a Financial Health Bar (§4.1/FR-1.3) and a Cash Ledger UI (§4.3) that were never built. For
+> what's actually implemented today, see `00_CURRENT_STATE.md`; for current architecture, see
+> `01_ARCHITECTURE.md`.
+
 Software Requirements Specification (SRS)
 
 FinFlow - Multi-Platform Personal Finance Manager

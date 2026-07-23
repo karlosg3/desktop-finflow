@@ -1,7 +1,13 @@
 # Core Functional Business Logic Specification ("Make It Work")
 
-## 1. Relational Database Schema (`db/schema.sql`)
-The PostgreSQL database running on Neon must enforce the following relational structure:
+> **Status**: design spec, not a description of current behavior. See `00_CURRENT_STATE.md` for
+> what's actually implemented. Notably: the Net Worth engine (§2.1) is implemented as documented;
+> the Burn Rate Meter (§2.2) is **not implemented anywhere in the codebase**; the schema below has
+> been updated to match `src/db/schema.ts` (the real source of truth), which is now ahead of
+> `db/schema.sql` (legacy, unused).
+
+## 1. Relational Database Schema (source of truth: `src/db/schema.ts`)
+The PostgreSQL database running on Neon enforces the following relational structure:
 
 ```sql
 -- User Profile & Active Preferences
@@ -35,13 +41,16 @@ CREATE TABLE IF NOT EXISTS boxes (
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
 
--- Credit Cards
+-- Credit & Debit Cards
 CREATE TABLE IF NOT EXISTS cards (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     name VARCHAR(100) NOT NULL,
-    credit_limit NUMERIC(12, 2) NOT NULL,
-    closing_day INT NOT NULL CHECK (closing_day BETWEEN 1 AND 31),
-    due_day INT NOT NULL CHECK (due_day BETWEEN 1 AND 31),
+    card_type VARCHAR(30) NOT NULL DEFAULT 'credit', -- 'credit' | 'debit'
+    balance NUMERIC(12, 2) NOT NULL DEFAULT 0.00,     -- debit card running balance
+    credit_limit NUMERIC(12, 2) NOT NULL DEFAULT 0.00,
+    user_limit NUMERIC(12, 2),                        -- optional personal cap below credit_limit
+    closing_day INT NOT NULL DEFAULT 5,
+    due_day INT NOT NULL DEFAULT 12,
     color VARCHAR(50) DEFAULT 'from-purple-700 to-indigo-800',
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
@@ -80,7 +89,7 @@ CREATE TABLE IF NOT EXISTS installments (
   $$\text{Net Worth} = (\text{Total Account Balances} + \text{Total Nu-Boxes Savings}) - \text{Total Remaining Credit Liabilities}$$
 - **Privacy Masking**: When `show_values` is `false`, numerical amounts display as `$••••••`.
 
-### 2.2 Financial Health Bar / Burn Rate Meter
+### 2.2 Financial Health Bar / Burn Rate Meter (not implemented)
 - **Formula**:
   $$\text{Burn Rate Ratio} = \frac{\text{Monthly Direct Expenses} + \text{Active Card Monthly Bills}}{\text{Total Monthly Income}}$$
 - **Gauge Levels**:
