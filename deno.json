@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "exports": "./desktop/main.ts",
   "tasks": {
-    "desktop:dev": "pnpm build && deno desktop --allow-read --include-as-is=dist --hmr desktop/main.ts",
-    "desktop:build": "pnpm build && deno desktop --allow-read --include-as-is=dist desktop/main.ts"
+    "desktop:dev": "pnpm build && deno desktop --allow-read --include=dist --hmr desktop/main.ts",
+    "desktop:build": "pnpm build && deno desktop --allow-read --include=dist desktop/main.ts"
   },
   "desktop": {
     "app": {
