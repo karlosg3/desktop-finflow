@@ -69,7 +69,7 @@ installments, 4 transactions, 1 user profile.
 | Cards & Purchase Simulator | **Built** | Credit and debit cards, per-card used/available balance math, a purchase simulator that computes monthly impact and can commit it as a real installment plan, and a 12-month Chart.js bar chart (`InstallmentChart.tsx`) of baseline vs. simulated bills. |
 | Installment Manager | **Built** | List active plans, pay down one installment at a time, delete a plan. |
 | Cash Ledger (transactions) | **Built** | `TransactionsPage.tsx` (income/expense log, per-account, categorized, sorted newest-first), routed from the Dashboard's "Cash Ledger" tile. Create/delete wired to `src/api/transaction.api.ts`. No edit-in-place yet (delete + recreate). |
-| Financial Health / Burn Rate Meter | **Not built** | Documented in `02_FUNCTIONAL_SPEC.md`/`requirements.md` (green/amber/red gauge on monthly outflow vs. income) but there is no burn-rate calculation or gauge component anywhere in `src/` (confirmed via full-tree search). |
+| Financial Health / Burn Rate Meter | **Built** | `HealthMeterCard.tsx`, computed in `DashboardPage.tsx` as `(this-month expenses + active installment monthly bills) / this-month income`, filtered by transaction date's `YYYY-MM` prefix. Green `<80%`, Amber `80–100%`, Red `>100%`, matching the documented formula. Needs Cash Ledger entries dated in the current month to show a non-zero/non-"no income" reading. |
 | Multi-console theme engine | **Wii-only, scoped down** | The theme dropdown (`WiiHeader.tsx`) still switches `document.body`'s `theme-*` class and persists the choice, and `src/index.css` still has page-background rules for Xbox 360/PS3/GameCube plus unused utility classes no component applies — none of that was removed. As of 2026-07-22, README/docs were corrected to stop claiming a finished "5-in-1 engine"; only the Wii theme is documented as supported. See `03_WII_UI_SPEC.md` for the decision record. |
 
 ## Bugs found and fixed this session
@@ -86,10 +86,6 @@ installments, 4 transactions, 1 user profile.
 
 ## Known remaining gaps (not fixed, flagged for a decision)
 
-- No burn-rate/health-meter calculation or UI.
-- Theme engine claims ("5-in-1 theme engine") oversell what's implemented — either finish
-  per-theme component styling or scope the README/marketing copy down to "Wii theme, with
-  experimental theme switching."
 - `desktop:build` doesn't actually produce a packaged binary in `bin/`.
 - 2 pre-existing `@typescript-eslint/no-explicit-any` lint warnings in `src/api/installment.api.ts`
   and `src/api/transaction.api.ts` (not blocking, not fixed).

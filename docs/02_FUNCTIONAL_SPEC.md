@@ -1,8 +1,8 @@
 # Core Functional Business Logic Specification ("Make It Work")
 
 > **Status**: design spec, not a description of current behavior. See `00_CURRENT_STATE.md` for
-> what's actually implemented. Notably: the Net Worth engine (§2.1) is implemented as documented;
-> the Burn Rate Meter (§2.2) is **not implemented anywhere in the codebase**; the schema below has
+> what's actually implemented. As of 2026-07-22, both the Net Worth engine (§2.1) and the Burn
+> Rate Meter (§2.2) are implemented as documented (`HealthMeterCard.tsx`). The schema below has
 > been updated to match `src/db/schema.ts` (the real source of truth), which is now ahead of
 > `db/schema.sql` (legacy, unused).
 
@@ -89,7 +89,7 @@ CREATE TABLE IF NOT EXISTS installments (
   $$\text{Net Worth} = (\text{Total Account Balances} + \text{Total Nu-Boxes Savings}) - \text{Total Remaining Credit Liabilities}$$
 - **Privacy Masking**: When `show_values` is `false`, numerical amounts display as `$••••••`.
 
-### 2.2 Financial Health Bar / Burn Rate Meter (not implemented)
+### 2.2 Financial Health Bar / Burn Rate Meter
 - **Formula**:
   $$\text{Burn Rate Ratio} = \frac{\text{Monthly Direct Expenses} + \text{Active Card Monthly Bills}}{\text{Total Monthly Income}}$$
 - **Gauge Levels**:

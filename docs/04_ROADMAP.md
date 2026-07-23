@@ -21,7 +21,7 @@
 ## Phase 3: Core Financial Calculation Engines
 - [x] Net worth calculation (inline in `DashboardPage.tsx`, not a separate `services/` module as
       originally planned).
-- [ ] Financial health / burn-rate gauge — **not implemented**, no calculation or UI exists.
+- [x] Financial health / burn-rate gauge (`HealthMeterCard.tsx`, on the Dashboard).
 - [x] 12-month installment projection + purchase simulator (`CardsPage.tsx` +
       `InstallmentChart.tsx`).
 

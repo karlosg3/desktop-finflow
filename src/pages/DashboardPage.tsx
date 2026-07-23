@@ -1,5 +1,6 @@
 import { Account, Box, Card, Installment, Transaction } from '../interfaces';
 import { NetWorthCard } from '../components/NetWorthCard';
+import { HealthMeterCard } from '../components/HealthMeterCard';
 import { WiiChannelCard } from '../components/WiiChannelCard';
 
 interface DashboardPageProps {
@@ -35,6 +36,18 @@ export function DashboardPage({
   );
   const netWorth = totalLiquid + totalBoxes - totalLiabilities;
 
+  const currentMonth = new Date().toISOString().slice(0, 7);
+  const monthlyIncome = safeTransactions
+    .filter((t) => t?.type === 'income' && t.date?.startsWith(currentMonth))
+    .reduce((acc, t) => acc + (t.amount || 0), 0);
+  const monthlyExpenses = safeTransactions
+    .filter((t) => t?.type === 'expense' && t.date?.startsWith(currentMonth))
+    .reduce((acc, t) => acc + (t.amount || 0), 0);
+  const cardMonthlyBills = safeInstallments.reduce(
+    (acc, i) => acc + (i?.remainingInstallments > 0 ? i.monthlyAmount || 0 : 0),
+    0
+  );
+
   return (
     <main>
       <NetWorthCard
@@ -42,6 +55,13 @@ export function DashboardPage({
         totalLiquid={totalLiquid}
         totalBoxes={totalBoxes}
         totalLiabilities={totalLiabilities}
+        showValues={showValues}
+      />
+
+      <HealthMeterCard
+        monthlyIncome={monthlyIncome}
+        monthlyExpenses={monthlyExpenses}
+        cardMonthlyBills={cardMonthlyBills}
         showValues={showValues}
       />
 
