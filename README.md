@@ -7,7 +7,7 @@
 [![Neon Database](https://img.shields.io/badge/Neon-PostgreSQL-00E599?style=flat-square)](https://neon.tech/)
 [![pnpm](https://img.shields.io/badge/pnpm-10.28+-F69220?style=flat-square&logo=pnpm)](https://pnpm.io/)
 
-**FinFlow** is a modern personal financial management desktop application for Linux and Windows. It combines a serverless PostgreSQL database backend (Neon) with a unique multi-theme interface featuring a **Nintendo Wii-inspired glossy channel grid**, **Xbox 360 NXE blades**, **PS3 XMB**, **GameCube**, and a **Mobile FinTech** interface.
+**FinFlow** is a modern personal financial management desktop application for Linux and Windows. It combines a serverless PostgreSQL database backend (Neon) with a **Nintendo Wii-inspired glossy channel grid** interface. A theme switcher for Xbox 360, PS3, GameCube, and Mobile FinTech looks exists in the UI, but only recolors the page background today — see [`docs/00_CURRENT_STATE.md`](docs/00_CURRENT_STATE.md) for what's actually styled per theme.
 
 ---
 
@@ -15,7 +15,7 @@
 
 - **Single-User Cloud Sync**: Built on Deno and serverless Neon PostgreSQL to sync balances, liquid cash, credit card liabilities, and savings goals across platforms.
 - **Wii Channel Grid Interface**: Iconic 3x4 Channel Grid layout with glossy rounded tiles, sky-blue accents (`#00a3e0`), pointer hover scale physics, CRT scanlines, and digital clock dock.
-- **5-in-1 Multi-Console Theme Engine**: Instant, non-reloading theme switching between Nintendo Wii, Xbox 360, PlayStation 3, GameCube, and Mobile FinTech interfaces.
+- **Theme Switcher (Wii theme complete, others experimental)**: The Nintendo Wii theme is fully styled. Xbox 360, PlayStation 3, GameCube, and Mobile FinTech can be selected and persist, but currently only change the page background/text color — component-level styling for those themes hasn't been built yet.
 - **Real-Time Net Worth Engine**: Calculates Total Net Worth in real time:
   $$\text{Net Worth} = (\text{Liquid Checking/Savings Cash} + \text{Nu-Boxes}) - \text{Credit Card Liabilities}$$
 - **12-Month Installment Simulator**: Interactive cash flow projection engine (powered by Chart.js) forecasting prospective purchases before committing transactions.

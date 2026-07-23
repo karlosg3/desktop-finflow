@@ -1,13 +1,18 @@
 # Wii Design System & Multi-Console Theme Engine Specification
 
 > **Status**: design spec, not a description of current behavior. The Wii theme (§1) is fully
-> implemented as described. The multi-console engine (§2) is only partially real: switching themes
-> updates `document.body`'s class and persists the choice, and `src/index.css` defines
-> page-background rules for Xbox 360/PS3/GameCube, but no component in `src/components/` or
-> `src/pages/` ever applies the theme-specific classes below (`.xbox-card-tile`,
-> `.ps3-glass-card`, etc.) — every card/tile/button hardcodes `wii-channel`/`wii-button`
-> regardless of the active theme. `theme-mobile` has no CSS at all. See `00_CURRENT_STATE.md` for
-> the full breakdown.
+> implemented as described and is the **only supported theme** going forward. The multi-console
+> engine (§2) is only partially real: switching themes updates `document.body`'s class and
+> persists the choice, and `src/index.css` defines page-background rules for Xbox 360/PS3/GameCube,
+> but no component in `src/components/` or `src/pages/` ever applies the theme-specific classes
+> below (`.xbox-card-tile`, `.ps3-glass-card`, etc.) — every card/tile/button hardcodes
+> `wii-channel`/`wii-button` regardless of the active theme. `theme-mobile` has no CSS at all.
+>
+> **Decision (2026-07-22)**: rather than finish the other four themes, scope is Wii-only for now.
+> §2 stays documented here as a future-work reference, not a current commitment. The theme
+> dropdown in `WiiHeader.tsx` is left as-is (switching still does something, just not a full
+> re-skin) — no code was changed for this decision, only the README/doc claims. See
+> `00_CURRENT_STATE.md` for the full breakdown.
 
 ## 1. Nintendo Wii Channel Grid UI Architecture
 

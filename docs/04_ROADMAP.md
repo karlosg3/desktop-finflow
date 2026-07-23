@@ -29,9 +29,9 @@
 - [x] React components modularized under `src/components/` and `src/pages/`.
 - [x] Wii-style channel cards, header, and bottom dock (`WiiChannelCard`, `WiiHeader`, `WiiDock`).
 - [x] Theme selector UI + persisted `activeTheme` setting.
-- [ ] Full multi-theme component styling — **only the Wii theme is fully styled**; Xbox 360, PS3,
-      and GameCube only recolor the page background, and Mobile has no CSS at all. See
-      `00_CURRENT_STATE.md` for the gap.
+- [x] ~~Full multi-theme component styling~~ — **descoped 2026-07-22**. Only the Wii theme is
+      fully styled and is now the only documented/supported theme; Xbox 360, PS3, GameCube, and
+      Mobile stay switchable but unstyled beyond page background. See `03_WII_UI_SPEC.md`.
 - [x] Cash Ledger UI — `TransactionsPage.tsx`, routed from the Dashboard tile.
 
 ## Phase 5: Desktop Executable Packaging & Distribution
