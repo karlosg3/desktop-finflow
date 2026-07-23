@@ -10,7 +10,8 @@ bin/
 *.AppImage
 
 # Drizzle & DB outputs
-drizzle/
+# Migration SQL and Drizzle metadata are source-controlled. They are required to
+# reconstruct a database and to apply only migrations not yet recorded by Drizzle.
 *.sqlite
 *.db
 

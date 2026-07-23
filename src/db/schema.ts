@@ -12,7 +12,7 @@ import {
 // User Settings & Profile
 export const userSettings = pgTable('user_settings', {
   id: uuid('id').primaryKey().defaultRandom(),
-  gamertag: varchar('gamertag', { length: 50 }).notNull().default('MasterChief_Mii'),
+  gamertag: varchar('gamertag', { length: 50 }).notNull().default('K4'),
   activeTheme: varchar('active_theme', { length: 30 }).notNull().default('wii'),
   showValues: boolean('show_values').notNull().default(true),
   updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow(),
@@ -40,13 +40,16 @@ export const boxes = pgTable('boxes', {
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
 });
 
-// Credit Cards
+// Credit & Debit Cards
 export const cards = pgTable('cards', {
   id: uuid('id').primaryKey().defaultRandom(),
   name: varchar('name', { length: 100 }).notNull(),
-  creditLimit: numeric('credit_limit', { precision: 12, scale: 2 }).notNull(),
-  closingDay: integer('closing_day').notNull(),
-  dueDay: integer('due_day').notNull(),
+  cardType: varchar('card_type', { length: 30 }).notNull().default('credit'), // 'credit' | 'debit'
+  balance: numeric('balance', { precision: 12, scale: 2 }).notNull().default('0.00'), // Debit card balance
+  creditLimit: numeric('credit_limit', { precision: 12, scale: 2 }).notNull().default('0.00'), // Real bank limit
+  userLimit: numeric('user_limit', { precision: 12, scale: 2 }), // Inner custom user limit
+  closingDay: integer('closing_day').notNull().default(5),
+  dueDay: integer('due_day').notNull().default(12),
   color: varchar('color', { length: 50 }).default('from-purple-700 to-indigo-800'),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
 });

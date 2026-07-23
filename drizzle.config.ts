@@ -5,6 +5,8 @@ export default defineConfig({
   out: './drizzle',
   dialect: 'postgresql',
   dbCredentials: {
-    url: process.env.DATABASE_URL || 'postgres://user:password@localhost:5432/finflow',
+    // Deliberately fail database commands without an explicit connection string.
+    // A placeholder URL makes it too easy to target the wrong database by mistake.
+    url: process.env.DATABASE_URL ?? '',
   },
 });

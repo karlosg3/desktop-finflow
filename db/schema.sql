@@ -3,7 +3,7 @@
 -- User Settings & Profile
 CREATE TABLE IF NOT EXISTS user_settings (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    gamertag VARCHAR(50) NOT NULL DEFAULT 'MasterChief_Mii',
+    gamertag VARCHAR(50) NOT NULL DEFAULT 'K4',
     active_theme VARCHAR(30) NOT NULL DEFAULT 'wii',
     show_values BOOLEAN NOT NULL DEFAULT true,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP

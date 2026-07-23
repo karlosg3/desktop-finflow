@@ -1,14 +1,21 @@
 {
   "name": "finflow",
   "version": "1.0.0",
-  "exports": "./main.ts",
+  "exports": "./desktop/main.ts",
   "tasks": {
-    "dev": "deno run --allow-net --allow-read --allow-env --watch main.ts",
-    "db:migrate": "deno run --allow-net --allow-read --allow-env db/migrate.ts",
-    "build:desktop": "deno compile --allow-net --allow-read --allow-env --output bin/finflow main.ts"
+    "desktop:dev": "pnpm build && deno desktop --allow-read --include-as-is=dist --hmr desktop/main.ts",
+    "desktop:build": "pnpm build && deno desktop --allow-read --include-as-is=dist desktop/main.ts"
   },
-  "imports": {
-    "postgres": "https://deno.land/x/postgres@v0.17.0/mod.ts",
-    "dotenv": "https://deno.land/std@0.224.0/dotenv/mod.ts"
+  "desktop": {
+    "app": {
+      "name": "FinFlow",
+      "identifier": "com.kodicx.finflow"
+    },
+    "backend": "webview",
+    "output": {
+      "linux": "./bin/linux",
+      "windows": "./bin/windows",
+      "macos": "./bin/macos"
+    }
   }
 }
