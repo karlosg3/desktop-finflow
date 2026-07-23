@@ -1,10 +1,11 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Account, Box, Card, Installment, ConsoleTheme } from './interfaces';
+import { Account, Box, Card, Installment, Transaction, ConsoleTheme } from './interfaces';
 import {
   fetchAccounts,
   fetchBoxes,
   fetchCards,
   fetchInstallments,
+  fetchTransactions,
   fetchSettings,
   updateSettings,
   runAutoMigrations,
@@ -17,6 +18,7 @@ import { AccountsPage } from './pages/AccountsPage';
 import { BoxesPage } from './pages/BoxesPage';
 import { CardsPage } from './pages/CardsPage';
 import { InstallmentsPage } from './pages/InstallmentsPage';
+import { TransactionsPage } from './pages/TransactionsPage';
 
 export default function App() {
   const [currentPage, setCurrentPage] = useState<string>('dashboard');
@@ -29,21 +31,24 @@ export default function App() {
   const [boxes, setBoxes] = useState<Box[]>([]);
   const [cards, setCards] = useState<Card[]>([]);
   const [installments, setInstallments] = useState<Installment[]>([]);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
 
   // Function to refresh live DB data
   const refreshData = useCallback(async () => {
     try {
-      const [accs, bxs, crds, insts] = await Promise.all([
+      const [accs, bxs, crds, insts, txs] = await Promise.all([
         fetchAccounts(),
         fetchBoxes(),
         fetchCards(),
         fetchInstallments(),
+        fetchTransactions(),
       ]);
 
       setAccounts(Array.isArray(accs) ? accs : []);
       setBoxes(Array.isArray(bxs) ? bxs : []);
       setCards(Array.isArray(crds) ? crds : []);
       setInstallments(Array.isArray(insts) ? insts : []);
+      setTransactions(Array.isArray(txs) ? txs : []);
     } catch (err) {
       console.warn('[App refreshData warning]:', err);
     }
@@ -106,6 +111,7 @@ export default function App() {
           boxes={boxes}
           cards={cards}
           installments={installments}
+          transactions={transactions}
           showValues={showValues}
           onNavigate={(page) => setCurrentPage(page)}
         />
@@ -142,6 +148,16 @@ export default function App() {
       {currentPage === 'installments' && (
         <InstallmentsPage
           installments={installments}
+          showValues={showValues}
+          onBack={() => setCurrentPage('dashboard')}
+          onRefresh={refreshData}
+        />
+      )}
+
+      {currentPage === 'transactions' && (
+        <TransactionsPage
+          transactions={transactions}
+          accounts={accounts}
           showValues={showValues}
           onBack={() => setCurrentPage('dashboard')}
           onRefresh={refreshData}

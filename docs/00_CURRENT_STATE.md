@@ -68,7 +68,7 @@ installments, 4 transactions, 1 user profile.
 | Nu-Boxes ("Caixinhas") | **Built** | Create/delete/deposit (no withdraw) in `BoxesPage.tsx`. Progress bar vs. target amount. |
 | Cards & Purchase Simulator | **Built** | Credit and debit cards, per-card used/available balance math, a purchase simulator that computes monthly impact and can commit it as a real installment plan, and a 12-month Chart.js bar chart (`InstallmentChart.tsx`) of baseline vs. simulated bills. |
 | Installment Manager | **Built** | List active plans, pay down one installment at a time, delete a plan. |
-| Cash Ledger (transactions) | **Not built** | `transactions` table, interface, and full `src/api/transaction.api.ts` CRUD all exist, but **there is no `TransactionsPage` and no route to one** in `App.tsx`. The only way transaction rows get created today is the seed script. This is a real, currently-invisible feature gap, not a stub — the backend is ready, the UI was never written. |
+| Cash Ledger (transactions) | **Built** | `TransactionsPage.tsx` (income/expense log, per-account, categorized, sorted newest-first), routed from the Dashboard's "Cash Ledger" tile. Create/delete wired to `src/api/transaction.api.ts`. No edit-in-place yet (delete + recreate). |
 | Financial Health / Burn Rate Meter | **Not built** | Documented in `02_FUNCTIONAL_SPEC.md`/`requirements.md` (green/amber/red gauge on monthly outflow vs. income) but there is no burn-rate calculation or gauge component anywhere in `src/` (confirmed via full-tree search). |
 | Multi-console theme engine | **Partially built** | The theme dropdown (`WiiHeader.tsx`) switches `document.body`'s `theme-*` class and persists the choice via `updateSettings`. `src/index.css` defines page-background/text-color rules for `theme-wii`, `theme-xbox360`, `theme-ps3`, and `theme-gamecube`, plus unused utility classes (`.xbox-card-tile`, `.ps3-glass-card`) that no component ever applies. Every card/tile/button in the app hardcodes the `wii-channel`/`wii-button` classes regardless of the active theme, so **only the Wii theme is actually fully styled** — the other three only recolor the page backdrop. **`theme-mobile` has zero CSS rules** — selecting it changes nothing visually. |
 
@@ -86,7 +86,6 @@ installments, 4 transactions, 1 user profile.
 
 ## Known remaining gaps (not fixed, flagged for a decision)
 
-- No Cash Ledger UI — biggest functional gap vs. the documented feature set.
 - No burn-rate/health-meter calculation or UI.
 - Theme engine claims ("5-in-1 theme engine") oversell what's implemented — either finish
   per-theme component styling or scope the README/marketing copy down to "Wii theme, with

@@ -1,4 +1,4 @@
-import { Account, Box, Card, Installment } from '../interfaces';
+import { Account, Box, Card, Installment, Transaction } from '../interfaces';
 import { NetWorthCard } from '../components/NetWorthCard';
 import { WiiChannelCard } from '../components/WiiChannelCard';
 
@@ -7,6 +7,7 @@ interface DashboardPageProps {
   boxes?: Box[];
   cards?: Card[];
   installments?: Installment[];
+  transactions?: Transaction[];
   showValues?: boolean;
   onNavigate: (page: string) => void;
 }
@@ -16,6 +17,7 @@ export function DashboardPage({
   boxes = [],
   cards = [],
   installments = [],
+  transactions = [],
   showValues = true,
   onNavigate,
 }: DashboardPageProps) {
@@ -23,6 +25,7 @@ export function DashboardPage({
   const safeBoxes = Array.isArray(boxes) ? boxes : [];
   const safeCards = Array.isArray(cards) ? cards : [];
   const safeInstallments = Array.isArray(installments) ? installments : [];
+  const safeTransactions = Array.isArray(transactions) ? transactions : [];
 
   const totalLiquid = safeAccounts.reduce((acc, a) => acc + (a?.balance || 0), 0);
   const totalBoxes = safeBoxes.reduce((acc, b) => acc + (b?.currentAmount || 0), 0);
@@ -70,6 +73,13 @@ export function DashboardPage({
           icon="fa-calendar-check"
           colorClass="text-amber-500"
           onClick={() => onNavigate('installments')}
+        />
+        <WiiChannelCard
+          title="Cash Ledger"
+          subtitle={`${safeTransactions.length} Transactions Logged`}
+          icon="fa-receipt"
+          colorClass="text-indigo-500"
+          onClick={() => onNavigate('transactions')}
         />
       </div>
     </main>

@@ -32,7 +32,7 @@
 - [ ] Full multi-theme component styling — **only the Wii theme is fully styled**; Xbox 360, PS3,
       and GameCube only recolor the page background, and Mobile has no CSS at all. See
       `00_CURRENT_STATE.md` for the gap.
-- [ ] Cash Ledger UI — **not implemented**; `transactions` table/API exist with no page or route.
+- [x] Cash Ledger UI — `TransactionsPage.tsx`, routed from the Dashboard tile.
 
 ## Phase 5: Desktop Executable Packaging & Distribution
 - [x] `deno task desktop:dev` / `desktop:build` launch the app in a Deno Desktop webview window
