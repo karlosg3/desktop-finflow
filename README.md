@@ -122,6 +122,21 @@ GAMERTAG="MasterChief_Mii"
 
 ---
 
+## 🖥️ Desktop Packaging
+
+Requires [Deno](https://deno.land/) v2.9+ in addition to Node/pnpm. Tasks are defined in `deno.json`.
+
+| Task | Command | Description |
+| :--- | :--- | :--- |
+| **Dev (HMR)** | `deno task desktop:dev` | Builds the web bundle, then launches the desktop webview shell with hot reload. |
+| **Local launch** | `deno task desktop:build` | Builds and launches the desktop shell without HMR (does not produce an installable binary). |
+| **Build for Linux** | `deno task desktop:build:linux` | Produces `bin/linux/FinFlow.deb`. Cross-compiles from any host OS. |
+| **Build for Windows** | `deno task desktop:build:windows` | Produces `bin/windows/FinFlow.msi`. Cross-compiles from any host OS. |
+| **Build for macOS** | `deno task desktop:build:macos` | Produces `bin/macos/FinFlow.dmg`. Must be run **on an actual Mac** (`.dmg` packaging requires `hdiutil`). |
+| **Build all platforms** | `deno task desktop:build:all` | Quick sanity build for all 3 platforms at once (default bundle formats, not full installers). |
+
+---
+
 ## 📜 Database Schema Summary
 
 The database consists of 6 core entities managed via Drizzle ORM ([src/db/schema.ts](file:///home/k4/KodicX/code/finance-chanel/desktop-finance/src/db/schema.ts)):

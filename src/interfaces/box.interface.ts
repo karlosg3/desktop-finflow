@@ -4,8 +4,18 @@ export interface Box {
   currentAmount: number;
   targetAmount: number;
   yieldRate: string;
+  annualYieldPct: number;
+  principalDeposited: number;
+  lastAccrualAt?: Date;
   category: string;
   createdAt?: Date;
 }
 
-export type CreateBoxDTO = Omit<Box, 'id' | 'createdAt'>;
+export interface CreateBoxDTO {
+  name: string;
+  currentAmount: number;
+  targetAmount: number;
+  yieldRate: string;
+  annualYieldPct?: number;
+  category: string;
+}

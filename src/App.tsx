@@ -11,9 +11,12 @@ import {
   runAutoMigrations,
 } from './api';
 import { isOnlineDatabaseAvailable } from './db';
-import { WiiHeader } from './components/WiiHeader';
-import { WiiDock } from './components/WiiDock';
-import { DashboardPage } from './pages/DashboardPage';
+import { WiiDock, SyncStatus } from './components/WiiDock';
+import { WiiMenuPage } from './pages/WiiMenuPage';
+import { FinancialOverviewPage } from './pages/FinancialOverviewPage';
+import { HealthGaugePage } from './pages/HealthGaugePage';
+import { NextCardDuePage } from './pages/NextCardDuePage';
+import { SettingsPage } from './pages/SettingsPage';
 import { AccountsPage } from './pages/AccountsPage';
 import { BoxesPage } from './pages/BoxesPage';
 import { CardsPage } from './pages/CardsPage';
@@ -21,11 +24,11 @@ import { InstallmentsPage } from './pages/InstallmentsPage';
 import { TransactionsPage } from './pages/TransactionsPage';
 
 export default function App() {
-  const [currentPage, setCurrentPage] = useState<string>('dashboard');
+  const [currentPage, setCurrentPage] = useState<string>('menu');
   const [theme, setTheme] = useState<ConsoleTheme>('wii');
   const [showValues, setShowValues] = useState<boolean>(true);
   const [gamertag, setGamertag] = useState<string>('K4');
-  const [migrationStatus, setMigrationStatus] = useState<string>('Initializing system...');
+  const [syncStatus, setSyncStatus] = useState<SyncStatus>('checking');
 
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [boxes, setBoxes] = useState<Box[]>([]);
@@ -58,11 +61,8 @@ export default function App() {
   useEffect(() => {
     async function initApp() {
       try {
-        const status = await runAutoMigrations();
-        const isOnline = isOnlineDatabaseAvailable();
-        setMigrationStatus(
-          isOnline ? status.message : 'Offline mode active (Local storage fallback)'
-        );
+        await runAutoMigrations();
+        setSyncStatus(isOnlineDatabaseAvailable() ? 'synced' : 'local');
 
         const settings = await fetchSettings();
         setTheme(settings?.activeTheme || 'wii');
@@ -72,7 +72,7 @@ export default function App() {
         await refreshData();
       } catch (fatalError) {
         console.error('[App Startup Error]:', fatalError);
-        setMigrationStatus('Local fallback active');
+        setSyncStatus('local');
       }
     }
 
@@ -81,7 +81,7 @@ export default function App() {
 
   // Update theme class on body element
   useEffect(() => {
-    document.body.className = `min-h-screen relative pb-24 theme-${theme || 'wii'} wii-scanlines`;
+    document.body.className = `min-h-screen relative theme-${theme || 'wii'} wii-scanlines`;
   }, [theme]);
 
   const handleThemeChange = (newTheme: ConsoleTheme) => {
@@ -95,76 +95,114 @@ export default function App() {
     updateSettings({ showValues: nextVal });
   };
 
+  const handleGamertagChange = (newGamertag: string) => {
+    setGamertag(newGamertag);
+    updateSettings({ gamertag: newGamertag });
+  };
+
+  const goHome = () => setCurrentPage('menu');
+
   return (
-    <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
-      <WiiHeader
-        theme={theme}
-        onThemeChange={handleThemeChange}
-        showValues={showValues}
-        onToggleValues={handleToggleValues}
-        gamertag={gamertag}
-      />
+    <div className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8 pb-32">
+      <div className="wii-body-shell">
+        {currentPage === 'menu' && <WiiMenuPage onNavigate={setCurrentPage} />}
 
-      {currentPage === 'dashboard' && (
-        <DashboardPage
-          accounts={accounts}
-          boxes={boxes}
-          cards={cards}
-          installments={installments}
-          transactions={transactions}
-          showValues={showValues}
-          onNavigate={(page) => setCurrentPage(page)}
-        />
-      )}
+        {currentPage === 'overview' && (
+          <FinancialOverviewPage
+            accounts={accounts}
+            boxes={boxes}
+            cards={cards}
+            installments={installments}
+            transactions={transactions}
+            showValues={showValues}
+            onBack={goHome}
+            onNavigate={setCurrentPage}
+          />
+        )}
 
-      {currentPage === 'accounts' && (
-        <AccountsPage
-          accounts={accounts}
-          showValues={showValues}
-          onBack={() => setCurrentPage('dashboard')}
-          onRefresh={refreshData}
-        />
-      )}
+        {currentPage === 'health' && (
+          <HealthGaugePage
+            transactions={transactions}
+            installments={installments}
+            showValues={showValues}
+            onBack={goHome}
+          />
+        )}
 
-      {currentPage === 'boxes' && (
-        <BoxesPage
-          boxes={boxes}
-          showValues={showValues}
-          onBack={() => setCurrentPage('dashboard')}
-          onRefresh={refreshData}
-        />
-      )}
+        {currentPage === 'duedates' && (
+          <NextCardDuePage
+            cards={cards}
+            installments={installments}
+            showValues={showValues}
+            onBack={goHome}
+            onNavigate={setCurrentPage}
+          />
+        )}
 
-      {currentPage === 'cards' && (
-        <CardsPage
-          cards={cards}
-          installments={installments}
-          showValues={showValues}
-          onBack={() => setCurrentPage('dashboard')}
-          onRefresh={refreshData}
-        />
-      )}
+        {currentPage === 'settings' && (
+          <SettingsPage
+            theme={theme}
+            onThemeChange={handleThemeChange}
+            showValues={showValues}
+            onToggleValues={handleToggleValues}
+            gamertag={gamertag}
+            onGamertagChange={handleGamertagChange}
+            syncStatus={syncStatus}
+            onBack={goHome}
+          />
+        )}
 
-      {currentPage === 'installments' && (
-        <InstallmentsPage
-          installments={installments}
-          showValues={showValues}
-          onBack={() => setCurrentPage('dashboard')}
-          onRefresh={refreshData}
-        />
-      )}
+        {currentPage === 'accounts' && (
+          <AccountsPage
+            accounts={accounts}
+            showValues={showValues}
+            onBack={goHome}
+            onRefresh={refreshData}
+          />
+        )}
 
-      {currentPage === 'transactions' && (
-        <TransactionsPage
-          transactions={transactions}
-          accounts={accounts}
-          showValues={showValues}
-          onBack={() => setCurrentPage('dashboard')}
-          onRefresh={refreshData}
-        />
-      )}
+        {currentPage === 'boxes' && (
+          <BoxesPage
+            boxes={boxes}
+            showValues={showValues}
+            onBack={goHome}
+            onRefresh={refreshData}
+          />
+        )}
 
-      <WiiDock onMenuClick={() => setCurrentPage('dashboard')} statusMessage={migrationStatus} />
+        {currentPage === 'cards' && (
+          <CardsPage
+            cards={cards}
+            installments={installments}
+            showValues={showValues}
+            onBack={goHome}
+            onRefresh={refreshData}
+          />
+        )}
+
+        {currentPage === 'installments' && (
+          <InstallmentsPage
+            installments={installments}
+            showValues={showValues}
+            onBack={goHome}
+            onRefresh={refreshData}
+          />
+        )}
+
+        {currentPage === 'transactions' && (
+          <TransactionsPage
+            transactions={transactions}
+            accounts={accounts}
+            cards={cards}
+            installments={installments}
+            showValues={showValues}
+            onBack={goHome}
+            onRefresh={refreshData}
+          />
+        )}
+      </div>
+
+      <WiiDock onMenuClick={goHome} onSettingsClick={() => setCurrentPage('settings')} syncStatus={syncStatus} />
     </div>
   );
 }

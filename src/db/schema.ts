@@ -35,7 +35,12 @@ export const boxes = pgTable('boxes', {
   name: varchar('name', { length: 100 }).notNull(),
   currentAmount: numeric('current_amount', { precision: 12, scale: 2 }).notNull().default('0.00'),
   targetAmount: numeric('target_amount', { precision: 12, scale: 2 }).notNull(),
-  yieldRate: varchar('yield_rate', { length: 50 }).default('100% CDI'),
+  yieldRate: varchar('yield_rate', { length: 50 }).default('100% CDI'), // display label only
+  annualYieldPct: numeric('annual_yield_pct', { precision: 5, scale: 2 }).notNull().default('13.00'), // drives interest math, see src/lib/interest.ts
+  principalDeposited: numeric('principal_deposited', { precision: 12, scale: 2 })
+    .notNull()
+    .default('0.00'), // net of deposits minus withdrawals, excludes accrued interest
+  lastAccrualAt: timestamp('last_accrual_at', { withTimezone: true }).defaultNow(),
   category: varchar('category', { length: 50 }).default('General'),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
 });

@@ -2,6 +2,20 @@
 @tailwind components;
 @tailwind utilities;
 
+/* DSEG7 Classic — 7-segment LCD font for the dock digital clock (SIL OFL, self-hosted) */
+@font-face {
+  font-family: 'DSEG7 Classic';
+  src: url('/fonts/DSEG7Classic-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'DSEG7 Classic';
+  src: url('/fonts/DSEG7Classic-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
 body {
   font-family: 'M PLUS Rounded 1c', sans-serif;
   user-select: none;
@@ -22,7 +36,8 @@ body.theme-wii {
   box-shadow:
     inset 0 2px 0 rgba(255, 255, 255, 0.9),
     0 6px 12px rgba(0, 0, 0, 0.08);
-  border-radius: 1.5rem;
+  /* Squircle: large uniform radius on an ~square tile reads as curved-all-round, TV-corner shape */
+  border-radius: 2rem / 2.25rem;
 }
 .theme-wii .wii-channel:hover {
   transform: scale(1.04);
@@ -31,6 +46,79 @@ body.theme-wii {
     inset 0 2px 0 rgba(255, 255, 255, 1),
     0 0 20px rgba(0, 163, 224, 0.45),
     0 10px 20px rgba(0, 0, 0, 0.12);
+}
+
+/* --- Locked channel: old-TV "no signal" placeholder --- */
+.wii-channel-locked {
+  background: #0f172a;
+  border: 3px solid #1e293b;
+}
+.wii-channel-locked:hover {
+  transform: none;
+}
+
+.wii-crt-static {
+  background-image: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.08) 0px,
+    rgba(255, 255, 255, 0.08) 1px,
+    transparent 1px,
+    transparent 2px
+  );
+  opacity: 0.5;
+  animation: wii-crt-noise 0.2s steps(4) infinite;
+  mix-blend-mode: overlay;
+}
+@keyframes wii-crt-noise {
+  0% {
+    transform: translate(0, 0);
+  }
+  25% {
+    transform: translate(-1%, 1%);
+  }
+  50% {
+    transform: translate(1%, -1%);
+  }
+  75% {
+    transform: translate(-1%, -1%);
+  }
+  100% {
+    transform: translate(1%, 1%);
+  }
+}
+
+.wii-crt-scanlines {
+  background: linear-gradient(rgba(255, 255, 255, 0) 50%, rgba(0, 0, 0, 0.35) 50%);
+  background-size: 100% 3px;
+  pointer-events: none;
+}
+
+.wii-crt-logo {
+  animation: wii-crt-flicker 3.2s infinite;
+  text-shadow:
+    1px 0 rgba(255, 0, 128, 0.6),
+    -1px 0 rgba(0, 200, 255, 0.6);
+}
+@keyframes wii-crt-flicker {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  4% {
+    opacity: 0.3;
+  }
+  6% {
+    opacity: 0.9;
+  }
+  46% {
+    opacity: 0.85;
+  }
+  48% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 0.9;
+  }
 }
 
 /* --- THEME 2: XBOX 360 DASHBOARD --- */
@@ -98,6 +186,64 @@ body.theme-gamecube {
 .wii-scanlines {
   background: linear-gradient(rgba(255, 255, 255, 0) 50%, rgba(0, 0, 0, 0.02) 50%);
   background-size: 100% 4px;
+}
+
+/* --- Footer-only chrome: dock sits behind the body, body overlaps its top edge --- */
+.wii-dock {
+  z-index: 0;
+  height: 108px;
+  padding-top: 34px;
+  background: linear-gradient(180deg, #eef2f7 0%, #dde5ee 100%);
+  border-top: 1px solid #cbd5e1;
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
+}
+
+.wii-dock-button {
+  width: 60px;
+  height: 60px;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+  border: 2px solid #94a3b8;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 4px 8px rgba(0, 0, 0, 0.15);
+  transition: all 0.15s ease;
+}
+.wii-dock-button:hover {
+  background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+  color: white;
+  border-color: #0369a1;
+  transform: scale(1.06);
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.55);
+}
+.wii-dock-button:active {
+  transform: scale(0.96);
+}
+
+/* Dock digital clock: 7-segment LCD readout with a faint "unlit segments" ghost behind it */
+.wii-digital-clock {
+  position: relative;
+  display: inline-block;
+  font-family: 'DSEG7 Classic', monospace;
+  color: #334155;
+  letter-spacing: 0.06em;
+  line-height: 1;
+}
+.wii-digital-clock .wii-digital-ghost {
+  position: absolute;
+  inset: 0;
+  color: #334155;
+  opacity: 0.1;
+  pointer-events: none;
+}
+
+/* Body "floats" above the dock: rounded bottom bleeds down over the dock's top edge */
+.wii-body-shell {
+  position: relative;
+  z-index: 10;
+  margin-bottom: -22px;
+  padding-bottom: 44px;
+  border-radius: 2rem 2rem 1.75rem 1.75rem;
 }
 
 ::-webkit-scrollbar {

@@ -1,6 +1,7 @@
 import { useState, FormEvent } from 'react';
 import { Box, CreateBoxDTO } from '../interfaces';
-import { createBox, updateBox, deleteBox } from '../api';
+import { createBox, depositToBox, withdrawFromBox, deleteBox } from '../api';
+import { projectBox, NUBOX_DEFAULT_ANNUAL_YIELD_PCT, PROJECTION_HORIZONS_DAYS } from '../lib/interest';
 
 interface BoxesPageProps {
   boxes: Box[];
@@ -21,6 +22,17 @@ export function BoxesPage({ boxes, showValues, onBack, onRefresh }: BoxesPagePro
     return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(val);
   };
 
+  const totalCurrent = boxes.reduce((acc, b) => acc + (b.currentAmount || 0), 0);
+  const totalPrincipal = boxes.reduce((acc, b) => acc + (b.principalDeposited || 0), 0);
+  const totalGained = Math.max(0, totalCurrent - totalPrincipal);
+  const aggregateProjections = PROJECTION_HORIZONS_DAYS.map((days) => ({
+    days,
+    amount: boxes.reduce((sum, b) => {
+      const proj = projectBox(b.currentAmount, b.annualYieldPct || NUBOX_DEFAULT_ANNUAL_YIELD_PCT);
+      return sum + (proj.find((p) => p.days === days)?.amount ?? b.currentAmount);
+    }, 0),
+  }));
+
   const handleCreate = async (e: FormEvent) => {
     e.preventDefault();
     if (!name || !targetAmount) return;
@@ -30,6 +42,7 @@ export function BoxesPage({ boxes, showValues, onBack, onRefresh }: BoxesPagePro
       currentAmount: parseFloat(currentAmount) || 0,
       targetAmount: parseFloat(targetAmount) || 1000,
       yieldRate: '100% CDI',
+      annualYieldPct: NUBOX_DEFAULT_ANNUAL_YIELD_PCT,
       category,
     };
 
@@ -47,7 +60,17 @@ export function BoxesPage({ boxes, showValues, onBack, onRefresh }: BoxesPagePro
     const addVal = parseFloat(amountStr);
     if (isNaN(addVal) || addVal <= 0) return;
 
-    await updateBox(box.id, { currentAmount: box.currentAmount + addVal });
+    await depositToBox(box.id, addVal);
+    onRefresh();
+  };
+
+  const handleWithdraw = async (box: Box) => {
+    const amountStr = prompt(`Withdraw funds from ${box.name} ($, max ${box.currentAmount.toFixed(2)}):`, '100');
+    if (!amountStr) return;
+    const withdrawVal = parseFloat(amountStr);
+    if (isNaN(withdrawVal) || withdrawVal <= 0) return;
+
+    await withdrawFromBox(box.id, withdrawVal);
     onRefresh();
   };
 
@@ -72,14 +95,46 @@ export function BoxesPage({ boxes, showValues, onBack, onRefresh }: BoxesPagePro
             <i className="fa-solid fa-plus mr-1.5"></i> Create Caixinha
           </button>
           <button onClick={onBack} className="wii-button px-4 py-2 rounded-2xl font-bold text-sm">
-            <i className="fa-solid fa-chevron-left mr-1.5"></i> Back to Wii Menu
+            <i className="fa-solid fa-house mr-1.5"></i> Back to Wii Menu
           </button>
+        </div>
+      </div>
+
+      {/* Aggregate summary */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+        <div className="p-4 rounded-2xl bg-purple-50 border border-purple-200">
+          <span className="text-xs font-black uppercase text-purple-600">Total Added</span>
+          <p className="text-xl font-black text-purple-800 mt-1">{formatCurrency(totalPrincipal)}</p>
+        </div>
+        <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+          <span className="text-xs font-black uppercase text-emerald-600">Total Gained (Interest)</span>
+          <p className="text-xl font-black text-emerald-700 mt-1">+{formatCurrency(totalGained)}</p>
+        </div>
+        <div className="p-4 rounded-2xl bg-slate-100 border border-slate-200">
+          <span className="text-xs font-black uppercase text-slate-600">Current Total</span>
+          <p className="text-xl font-black text-slate-800 mt-1">{formatCurrency(totalCurrent)}</p>
+        </div>
+      </div>
+
+      {/* Forward projections */}
+      <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-md mb-8">
+        <span className="text-xs font-black uppercase text-slate-500">
+          Projected Total (at {NUBOX_DEFAULT_ANNUAL_YIELD_PCT}% p.a., gross of tax, no new deposits)
+        </span>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-3">
+          {aggregateProjections.map((p) => (
+            <div key={p.days} className="text-center">
+              <p className="text-xs font-bold text-slate-400">{p.days} days</p>
+              <p className="text-lg font-black text-purple-700">{formatCurrency(p.amount)}</p>
+            </div>
+          ))}
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {boxes.map((b) => {
           const pct = Math.min(100, Math.round((b.currentAmount / b.targetAmount) * 100));
+          const gained = Math.max(0, b.currentAmount - b.principalDeposited);
           return (
             <div
               key={b.id}
@@ -102,6 +157,9 @@ export function BoxesPage({ boxes, showValues, onBack, onRefresh }: BoxesPagePro
               <p className="text-2xl font-black text-purple-700 my-2">
                 {formatCurrency(b.currentAmount)}
               </p>
+              <p className="text-xs font-bold text-emerald-600 -mt-1 mb-2">
+                +{formatCurrency(gained)} earned so far
+              </p>
               <p className="text-xs font-bold text-slate-500 mb-2">
                 Target: {formatCurrency(b.targetAmount)} ({pct}%)
               </p>
@@ -111,12 +169,20 @@ export function BoxesPage({ boxes, showValues, onBack, onRefresh }: BoxesPagePro
                   style={{ width: `${pct}%` }}
                 ></div>
               </div>
-              <button
-                onClick={() => handleDeposit(b)}
-                className="wii-button w-full py-2 rounded-xl text-xs font-extrabold text-purple-700"
-              >
-                + Deposit Funds
-              </button>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  onClick={() => handleDeposit(b)}
+                  className="wii-button py-2 rounded-xl text-xs font-extrabold text-purple-700"
+                >
+                  + Deposit
+                </button>
+                <button
+                  onClick={() => handleWithdraw(b)}
+                  className="wii-button py-2 rounded-xl text-xs font-extrabold text-rose-600"
+                >
+                  − Withdraw
+                </button>
+              </div>
             </div>
           );
         })}
@@ -184,6 +250,10 @@ export function BoxesPage({ boxes, showValues, onBack, onRefresh }: BoxesPagePro
                   <option value="General">General</option>
                 </select>
               </div>
+
+              <p className="text-xs text-slate-400 font-bold">
+                Yields {NUBOX_DEFAULT_ANNUAL_YIELD_PCT}% p.a. (100% CDI), compounded daily.
+              </p>
 
               <div className="flex gap-3 pt-2">
                 <button

@@ -66,7 +66,7 @@ export function AccountsPage({ accounts, showValues, onBack, onRefresh }: Accoun
             <i className="fa-solid fa-plus mr-1.5"></i> Add Account
           </button>
           <button onClick={onBack} className="wii-button px-4 py-2 rounded-2xl font-bold text-sm">
-            <i className="fa-solid fa-chevron-left mr-1.5"></i> Back to Wii Menu
+            <i className="fa-solid fa-house mr-1.5"></i> Back to Wii Menu
           </button>
         </div>
       </div>

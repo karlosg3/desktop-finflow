@@ -41,7 +41,7 @@ export function InstallmentsPage({
           {installments.length})
         </h2>
         <button onClick={onBack} className="wii-button px-4 py-2 rounded-2xl font-bold text-sm">
-          <i className="fa-solid fa-chevron-left mr-1.5"></i> Back to Wii Menu
+          <i className="fa-solid fa-house mr-1.5"></i> Back to Wii Menu
         </button>
       </div>
 

@@ -1,13 +1,27 @@
 import { useState, FormEvent } from 'react';
-import { Account, Transaction, CreateTransactionDTO } from '../interfaces';
+import { Account, Card, Installment, Transaction, CreateTransactionDTO } from '../interfaces';
 import { createTransaction, deleteTransaction } from '../api';
+import { buildNextCardDueTimeline } from '../lib/cardDue';
 
 interface TransactionsPageProps {
   transactions: Transaction[];
   accounts: Account[];
+  cards?: Card[];
+  installments?: Installment[];
   showValues: boolean;
   onBack: () => void;
   onRefresh: () => void;
+}
+
+interface LedgerRow {
+  id: string;
+  type: 'income' | 'expense';
+  description: string;
+  amount: number;
+  date: string;
+  category: string;
+  accountId: string;
+  virtual: boolean;
 }
 
 const CATEGORIES = [
@@ -25,6 +39,8 @@ const CATEGORIES = [
 export function TransactionsPage({
   transactions,
   accounts,
+  cards = [],
+  installments = [],
   showValues,
   onBack,
   onRefresh,
@@ -42,9 +58,30 @@ export function TransactionsPage({
     return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(val);
   };
 
-  const sortedTransactions = [...transactions].sort((a, b) => (a.date < b.date ? 1 : -1));
+  // Committed Card Simulator plans are real rows in `installments`, not `transactions` — merge
+  // their next due bill in here as read-only virtual ledger lines rather than duplicating writes.
+  const virtualRows: LedgerRow[] = buildNextCardDueTimeline(cards, installments, 1).flatMap(
+    (occ) =>
+      occ.installments.map((inst) => ({
+        id: `virtual-${inst.id}`,
+        type: 'expense' as const,
+        description: `${inst.description} (${occ.cardName} installment)`,
+        amount: inst.monthlyAmount,
+        date: occ.dueDate.toISOString().slice(0, 10),
+        category: 'Card Payment',
+        accountId: '',
+        virtual: true,
+      }))
+  );
 
-  const accountName = (id: string) => accounts.find((a) => a.id === id)?.name || 'Unknown Account';
+  const realRows: LedgerRow[] = transactions.map((t) => ({ ...t, virtual: false }));
+
+  const sortedTransactions = [...realRows, ...virtualRows].sort((a, b) =>
+    a.date < b.date ? 1 : -1
+  );
+
+  const accountName = (id: string) =>
+    accounts.find((a) => a.id === id)?.name || (id ? 'Unknown Account' : 'Card Simulator');
 
   const handleCreate = async (e: FormEvent) => {
     e.preventDefault();
@@ -87,7 +124,7 @@ export function TransactionsPage({
             <i className="fa-solid fa-plus mr-1.5"></i> Add Transaction
           </button>
           <button onClick={onBack} className="wii-button px-4 py-2 rounded-2xl font-bold text-sm">
-            <i className="fa-solid fa-chevron-left mr-1.5"></i> Back to Wii Menu
+            <i className="fa-solid fa-house mr-1.5"></i> Back to Wii Menu
           </button>
         </div>
       </div>
@@ -112,7 +149,14 @@ export function TransactionsPage({
                   <i className={`fa-solid ${isIncome ? 'fa-arrow-down' : 'fa-arrow-up'}`}></i>
                 </div>
                 <div>
-                  <h3 className="font-extrabold text-slate-800">{tx.description}</h3>
+                  <h3 className="font-extrabold text-slate-800 flex items-center gap-2">
+                    {tx.description}
+                    {tx.virtual && (
+                      <span className="text-[9px] font-black uppercase bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">
+                        Simulated Plan
+                      </span>
+                    )}
+                  </h3>
                   <p className="text-xs font-bold text-slate-500">
                     {tx.date} · {tx.category} · {accountName(tx.accountId)}
                   </p>
@@ -126,13 +170,15 @@ export function TransactionsPage({
                   {isIncome ? '+' : '-'}
                   {formatCurrency(tx.amount)}
                 </p>
-                <button
-                  onClick={() => handleDelete(tx.id)}
-                  className="w-8 h-8 rounded-xl bg-slate-100 hover:bg-rose-600 hover:text-white flex items-center justify-center text-slate-400 text-xs transition"
-                  title="Delete Transaction"
-                >
-                  <i className="fa-solid fa-trash"></i>
-                </button>
+                {!tx.virtual && (
+                  <button
+                    onClick={() => handleDelete(tx.id)}
+                    className="w-8 h-8 rounded-xl bg-slate-100 hover:bg-rose-600 hover:text-white flex items-center justify-center text-slate-400 text-xs transition"
+                    title="Delete Transaction"
+                  >
+                    <i className="fa-solid fa-trash"></i>
+                  </button>
+                )}
               </div>
             </div>
           );

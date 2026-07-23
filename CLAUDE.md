@@ -28,7 +28,11 @@ Database (Drizzle, requires `DATABASE_URL` in `.env`):
 
 Desktop packaging (Deno, from `deno.json` tasks):
 - `deno task desktop:dev` — `pnpm build` then launch the webview desktop shell with HMR
-- `deno task desktop:build` — `pnpm build` then produce a desktop binary (output paths per-OS under `bin/`)
+- `deno task desktop:build` — `pnpm build` then launch the webview shell without HMR (does not produce a packaged binary — see below for that)
+- `deno task desktop:build:linux` — produces `bin/linux/FinFlow.deb`; cross-compiles via `--target x86_64-unknown-linux-gnu`, runs from any host
+- `deno task desktop:build:windows` — produces `bin/windows/FinFlow.msi`; cross-compiles via `--target x86_64-pc-windows-msvc`, runs from any host
+- `deno task desktop:build:macos` — produces `bin/macos/FinFlow.dmg`; **must be run on an actual macOS host** (`.dmg` packaging needs `hdiutil`, no cross-compile target is passed)
+- `deno task desktop:build:all` — `--all-targets` sanity build for all 3 platforms at once, using `deno.json`'s `desktop.output` defaults (directory/`.app` bundles, not the polished installer formats above)
 
 There is no test suite configured in this repo.
 

@@ -3,8 +3,12 @@
   "version": "1.0.0",
   "exports": "./desktop/main.ts",
   "tasks": {
-    "desktop:dev": "pnpm build && deno desktop --allow-read --include=dist --hmr desktop/main.ts",
-    "desktop:build": "pnpm build && deno desktop --allow-read --include=dist desktop/main.ts"
+    "desktop:dev": "pnpm build && deno desktop --allow-read --allow-net=localhost,127.0.0.1 --include=dist --hmr desktop/main.ts",
+    "desktop:build": "pnpm build && deno desktop --allow-read --allow-net=localhost,127.0.0.1 --include=dist desktop/main.ts",
+    "desktop:build:linux": "pnpm build && deno desktop --allow-read --allow-net=localhost,127.0.0.1 --include=dist --target x86_64-unknown-linux-gnu --output ./bin/linux/FinFlow.deb desktop/main.ts",
+    "desktop:build:windows": "pnpm build && deno desktop --allow-read --allow-net=localhost,127.0.0.1 --include=dist --target x86_64-pc-windows-msvc --output ./bin/windows/FinFlow.msi desktop/main.ts",
+    "desktop:build:macos": "pnpm build && deno desktop --allow-read --allow-net=localhost,127.0.0.1 --include=dist --output ./bin/macos/FinFlow.dmg desktop/main.ts",
+    "desktop:build:all": "pnpm build && deno desktop --allow-read --allow-net=localhost,127.0.0.1 --include=dist --all-targets desktop/main.ts"
   },
   "desktop": {
     "app": {
